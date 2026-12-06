@@ -33,7 +33,7 @@
   1.200 linhas). A geometria já saiu pra `geometria_radial.py`; separar o
   desenho (`_desenhar_anel`, `_pintar`) é o próximo corte natural.
 - A tela de Configurações não mostra em qual modo o atalho está (nativo ou
-  compartilhado); hoje isso só aparece em `data/iris.log`.
+  compartilhado); hoje isso só aparece no log.
 
 ## Sem pendência (decisões já resolvidas na extração)
 

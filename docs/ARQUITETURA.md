@@ -349,7 +349,7 @@ os itens que já estão na categoria. Ícone: `<Nome>.<ext>` em
 `assets/icones_customizados/`.
 
 **Avisos (`iris/core/avisos.py`).** `avisar_usuario` registra em
-`data/iris.log` e mostra balão na bandeja. `print` não é mais usado.
+o log (`%LOCALAPPDATA%\Ecossistema\IRIS\Logs\`) e mostra balão na bandeja. `print` não é mais usado.
 
 ## 0.5.0 (2026-11-13): canal de comandos e modo sem ícone
 
