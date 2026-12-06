@@ -26,6 +26,7 @@ from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
+from iris import registro as log_arquivo
 from iris.core import armazenamento, avisos, canal
 from iris.core.atalho import ATALHO_PADRAO, descrever_atalho
 from iris.core.avisos import registro
@@ -200,7 +201,7 @@ def _carregar_plugins():
 
 
 def main():
-    avisos.configurar_registro()
+    log_arquivo.configurar("IRIS")
     _garantir_instancia_unica()
 
     from iris.core import radial_menu

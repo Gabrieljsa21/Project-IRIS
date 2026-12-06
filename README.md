@@ -61,7 +61,7 @@ Todas as integrações são opcionais. O menu principal funciona sozinho. Um plu
 
 ## Logs
 
-O IRIS grava em `data/iris.log` na raiz do repositório (fora do git), com rotação de 512 KB e dois arquivos de reserva. A pasta ainda não segue `%LOCALAPPDATA%\Ecossistema\IRIS\Logs\`, destino previsto pelo padrão do ecossistema.
+Os logs ficam em `%LOCALAPPDATA%\Ecossistema\IRIS\Logs\`, um arquivo por dia (`AAAA-MM-DD.log`) com 30 dias de retenção. O antigo `data/iris.log` não é mais gravado nem foi movido.
 
 ## Documentação
 

@@ -12,6 +12,12 @@ foi documentada retroativamente; o histórico versionado começa em `0.1.0`.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-05
+
+### Alterado
+
+- **Log no padrão do ecossistema:** passa de `data/iris.log` (rotativo) para `%LOCALAPPDATA%\Ecossistema\IRIS\Logs\AAAA-MM-DD.log`, um arquivo por dia com 30 dias de retenção, no modelo da CLIO (`iris/registro.py`). `print`, stderr e exceções não tratadas também vão para o log. O `data/iris.log` antigo não foi movido.
+
 ## [0.5.0] - 2026-11-13
 
 ### Adicionado

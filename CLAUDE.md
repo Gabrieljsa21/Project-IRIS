@@ -10,7 +10,7 @@ Menu radial para Windows (PySide6), aberto por atalho global, que lança program
 - Item removido pelo usuário da categoria Projects não volta: a lista `projetos_conhecidos` da configuração guarda o que já foi oferecido.
 - Plugins são descobertos pelo grupo de entry points `iris.plugins`. Provider com capacidade sensível declara `confirmacao_para`: o framework não obriga isso, a revisão é manual (ver `docs/TODO.md`).
 - `iris/ui/qt_widgets.py` é cópia vendorizada dos widgets da GAIA, sem pacote compartilhado entre repositórios.
-- Log: hoje `data/iris.log` (rotativo, 512 KB, 2 backups), configurado em `iris/core/avisos.py`. Ainda não segue `%LOCALAPPDATA%\Ecossistema\IRIS\Logs\` do padrão. Antes de perguntar ao usuário o que aconteceu, ler o log.
+- Log em `%LOCALAPPDATA%\Ecossistema\IRIS\Logs\AAAA-MM-DD.log`, 30 dias (`iris/registro.py`, cópia do modelo da CLIO; só `iris/main.py` chama `configurar`). Módulo novo usa `logging.getLogger(__name__)` ou o `registro` de `iris/core/avisos.py`. Antes de perguntar ao usuário o que aconteceu, ler o log.
 - Testes: `python -m pytest` no venv do projeto (pasta `testes/`, arquivos `testar_*.py`, sem Qt). Rodar da raiz do repositório.
 
 ## Ao subir para o git
