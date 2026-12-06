@@ -5,7 +5,7 @@ Este arquivo registra as mudanças importantes do projeto. O formato segue o [Ke
 Histórico de alto nível do que muda no Project IRIS, por versão. Detalhe técnico
 completo de cada decisão está em `docs/ARQUITETURA.md`.
 
-Versionamento: [Semantic Versioning](docs/VERSIONAMENTO_CHANGELOG.md). A extração
+Versionamento: [Semantic Versioning](../Project-GAIA/docs/PADRAO_PROJETOS.md). A extração
 inicial do Menu Radial (scaffold, port do core, plugin da GAIA, documentação -
 ver `docs/ARQUITETURA.md` pro histórico completo) é anterior a este arquivo e não
 foi documentada retroativamente; o histórico versionado começa em `0.1.0`.

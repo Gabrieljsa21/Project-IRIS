@@ -40,7 +40,7 @@ uv pip install -e .
 python -m iris.main
 ```
 
-Na primeira execução, o IRIS cria `data/menu_radial_config.json`. Use o ícone da bandeja para abrir as configurações. `iniciar_iris_oculto.vbs` inicia o menu sem terminal visível. Avisos aparecem em balão da bandeja e ficam em `data/iris.log`.
+Na primeira execução, o IRIS cria `data/menu_radial_config.json`. Use o ícone da bandeja para abrir as configurações. `iniciar_iris_oculto.vbs` inicia o menu sem terminal visível. Avisos aparecem em balão da bandeja e ficam no log.
 
 Ligado pela GAIA, o IRIS roda sem ícone próprio na bandeja: o controle fica em Sentinelas → IRIS, no menu da bandeja da GAIA, e os avisos aparecem num cartão perto do relógio.
 
@@ -59,15 +59,20 @@ python -m pytest
 
 Todas as integrações são opcionais. O menu principal funciona sozinho. Um plugin se registra pelo grupo de entry points `iris.plugins` no próprio `pyproject.toml`.
 
+## Logs
+
+O IRIS grava em `data/iris.log` na raiz do repositório (fora do git), com rotação de 512 KB e dois arquivos de reserva. A pasta ainda não segue `%LOCALAPPDATA%\Ecossistema\IRIS\Logs\`, destino previsto pelo padrão do ecossistema.
+
 ## Documentação
 
+- [Funcionalidades](docs/FUNCIONALIDADES.md)
 - [Arquitetura](docs/ARQUITETURA.md)
 - [Pendências](docs/TODO.md)
-- [Versionamento](docs/VERSIONAMENTO_CHANGELOG.md)
+- [Histórico de versões](CHANGELOG.md)
+- [Instruções para o Claude](CLAUDE.md)
 - [Plugin da GAIA](plugins/iris_plugin_gaia/README.md)
 - [Plugin do MOIRAI](plugins/iris_plugin_moirai/README.md)
-- [Histórico de versões](CHANGELOG.md)
-- [Padrão de documentação](docs/PADRAO_DOCUMENTACAO.md)
+- [Padrão dos projetos do ecossistema](../Project-GAIA/docs/PADRAO_PROJETOS.md)
 
 ## Situação atual
 
