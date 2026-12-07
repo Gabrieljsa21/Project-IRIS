@@ -91,15 +91,6 @@ class ActionProvider(ABC):
         threading.Thread(target=_vigiar, daemon=True, name=f"prazo-{self.id}").start()
         return thread
 
-    def itens_contextuais(self) -> list:
-        """Itens que o provider quer mostrar AGORA no anel de favoritos, fora
-        da categoria dele (ex.: "⏳ 2 downloads" enquanto houver download).
-        Some quando a lista volta vazia. Clique num deles chama `executar`
-        com o rótulo, pelo mesmo portão de confirmação. Roda fora da thread
-        da interface, junto da checagem de disponibilidade, então pode
-        consultar o serviço, dentro de `tempo_limite_segundos`."""
-        return []
-
     @abstractmethod
     def esta_disponivel(self) -> bool:
         """Chamado toda vez que o popup abre (nunca cacheado pelo core) -

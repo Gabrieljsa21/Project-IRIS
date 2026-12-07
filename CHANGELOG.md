@@ -12,6 +12,12 @@ foi documentada retroativamente; o histórico versionado começa em `0.1.0`.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-07
+
+### Removido
+
+- **Itens contextuais de plugin** (`ActionProvider.itens_contextuais`, `registry.itens_contextuais`): nenhum plugin usava. O caso que motivou o gancho, mostrar downloads do MOIRAI no anel, não vale a pena porque eles terminam em segundos. Com isso, Alt+arrastar não tem mais o caso de item temporário no anel.
+
 ## [0.7.0] - 2026-12-07
 
 ### Adicionado
