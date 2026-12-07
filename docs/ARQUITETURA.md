@@ -363,7 +363,11 @@ GAIA na mesma máquina e o protocolo cabe numa linha. Só 127.0.0.1.
 marca a variável e controla o IRIS pelo menu da bandeja dela (Sentinelas);
 o `.vbs` do IRIS não marca e o ícone aparece. Sem ícone,
 `QSystemTrayIcon.showMessage` não tem onde mostrar o balão, então os avisos
-vão para `iris/ui/aviso_flutuante.py`.
+vão para a Caixa de Avisos da GAIA (0.6.0): `avisos.enviar_para_gaia` faz
+`POST /iris/aviso` na ponte da porta 8766 numa thread à parte, e a GAIA
+decide a entrega (categoria IRIS, toast por padrão). A regra do ecossistema é
+que toda mensagem passe pela caixa; o cartão flutuante próprio (0.5.0) saiu.
+Sem resposta da GAIA, o aviso fica só no log.
 
 **Primeiro plano (`iris/ui/primeiro_plano.py`).** Pelo atalho, o Windows
 deixa o IRIS tomar a frente (o Alt está pressionado). Por um comando do

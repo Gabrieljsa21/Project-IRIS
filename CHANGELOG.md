@@ -12,6 +12,16 @@ foi documentada retroativamente; o histórico versionado começa em `0.1.0`.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-06
+
+### Alterado
+
+- **Avisos na Caixa de Avisos da GAIA:** ligado pela GAIA (`IRIS_SEM_ICONE_BANDEJA=1`), o IRIS manda cada aviso para `POST /iris/aviso` na ponte da GAIA (porta 8766, `avisos.enviar_para_gaia`, numa thread à parte para não travar o menu). Lá ele entra na categoria IRIS, que sai em toast por padrão (GAIA 0.170.0). Se a GAIA não responder, o aviso fica só no log. Aberto sozinho pelo `.vbs`, segue o balão da bandeja do IRIS.
+
+### Removido
+
+- **Aviso flutuante** (`iris/ui/aviso_flutuante.py`): o cartão perto do relógio deu lugar à Caixa de Avisos.
+
 ## [0.5.1] - 2026-12-05
 
 ### Alterado

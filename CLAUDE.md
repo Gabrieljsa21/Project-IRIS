@@ -5,7 +5,7 @@ Menu radial para Windows (PySide6), aberto por atalho global, que lança program
 ## Ao mudar o código
 
 - A porta `8767` é a trava de instância única e também o canal de comandos (`iris/core/canal.py`). Comando novo entra na tupla `COMANDOS` e a GAIA que o usa sobe junto, com os dois processos reiniciados juntos.
-- Com `IRIS_SEM_ICONE_BANDEJA=1` (marcado pela GAIA ao ligar o IRIS) o ícone da bandeja não aparece e os avisos saem no cartão de `iris/ui/aviso_flutuante.py`. Ligado pelo `.vbs` do IRIS, o ícone continua. Todo aviso ao usuário passa por `avisar_usuario` (`iris/core/avisos.py`), nunca por `print`: o processo roda em `pythonw`.
+- Com `IRIS_SEM_ICONE_BANDEJA=1` (marcado pela GAIA ao ligar o IRIS) o ícone da bandeja não aparece e os avisos vão para a Caixa de Avisos da GAIA (`avisos.enviar_para_gaia`, `POST /iris/aviso` na porta 8766). Ligado pelo `.vbs` do IRIS, o ícone continua. Todo aviso ao usuário passa por `avisar_usuario` (`iris/core/avisos.py`), nunca por `print`: o processo roda em `pythonw`.
 - Dados do usuário ficam em `data/` (`menu_radial_config.json`, `apps_manuais.json`), fora do git. Ler e gravar por `iris/core/armazenamento.py`: a gravação é atômica, com `.bak`, e arquivo ilegível vira `.corrompido-<data>` em vez de ser sobrescrito. Nunca gravar o JSON direto.
 - Item removido pelo usuário da categoria Projects não volta: a lista `projetos_conhecidos` da configuração guarda o que já foi oferecido.
 - Plugins são descobertos pelo grupo de entry points `iris.plugins`. Provider com capacidade sensível declara `confirmacao_para`: o framework não obriga isso, a revisão é manual (ver `docs/TODO.md`).

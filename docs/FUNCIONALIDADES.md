@@ -36,8 +36,8 @@ Abertas pelo ícone da bandeja (duplo clique ou menu), pelo menu da GAIA ou pelo
 ## Bandeja e avisos
 
 - O ícone da bandeja tem "Abrir menu radial agora", "Configurações..." e "Sair".
-- Ligado pela GAIA, o IRIS não mostra ícone próprio: o controle fica no menu da bandeja da GAIA e os avisos saem num cartão curto perto do relógio, que some em 6 segundos ou com um clique.
-- Avisos do dia a dia (app não encontrado, pasta não configurada, erro de plugin) aparecem em balão da bandeja ou no cartão e ficam no log.
+- Ligado pela GAIA, o IRIS não mostra ícone próprio: o controle fica no menu da bandeja da GAIA e os avisos vão para a Caixa de Avisos da GAIA, na categoria IRIS, e saem em toast.
+- Avisos do dia a dia (app não encontrado, pasta não configurada, erro de plugin) aparecem em balão da bandeja ou na Caixa de Avisos da GAIA e ficam no log.
 
 ## Plugins opcionais
 
