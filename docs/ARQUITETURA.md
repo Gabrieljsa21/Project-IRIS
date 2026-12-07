@@ -115,7 +115,13 @@ Cada `ActionProvider` declara as capacidades necessárias entre rede, iniciar pr
 
 A execução de uma ação sensível passa por `executar_provider`: sem um callback de confirmação explícita, ela falha fechada. O menu radial fornece essa confirmação visual. Os providers oficiais da GAIA e do MOIRAI já informam suas capacidades; providers antigos sem capacidades continuam compatíveis apenas para ações não sensíveis.
 
-**Limitações conhecidas (revisão de 2026-09-07):** `capacidades()` e `confirmacao_para()` são desacoplados - o registry só valida que a capacidade declarada existe no conjunto conhecido, ele não obriga um provider com capacidade sensível a implementar `confirmacao_para`. Um provider mal-escrito pode declarar `{"gravar_arquivo", "rede"}` e nunca sobrescrever `confirmacao_para` (herda `None` da base), executando sem confirmação nenhuma - a checagem protege contra capacidade desconhecida/typo, não contra um provider que declara pouco ou nada de confirmação pra uma ação sensível real. `tempo_limite_segundos` e `cancelar()` também não têm enforcement nenhum do framework hoje - são só validados na hora de registrar (`> 0`) e exibidos na tela de Plugins; cada provider precisa implementar seu próprio timeout/cancelamento na prática (ex.: `iris_plugin_moirai` já usa `urlopen(..., timeout=30)` alinhado ao valor declarado, mas isso é disciplina do autor, não garantia do registry).
+**Regras do framework (0.7.0).** A revisão de 2026-09-07 apontou que o registry só recusava capacidade desconhecida. Agora ele também cobra o resto do contrato:
+
+- Quem declara capacidade de `CAPACIDADES_SENSIVEIS` (abrir processo, gravar arquivo, controlar janela) precisa implementar `confirmacao_para` na própria classe, mesmo devolvendo sempre `None`. O registro recusa o provider que só herda o padrão: a decisão "pede confirmação?" passa a ser explícita. Rede e leitura não entram, porque sozinhas não mudam nada fora do IRIS.
+- `tempo_limite_segundos` vale na checagem de disponibilidade (quem passa do prazo conta como indisponível e não segura o popup) e em `rodar_em_segundo_plano`, o jeito de um provider fazer rede ou IO: estourado o prazo, o framework chama `cancelar()` e avisa o usuário (ou só registra no log, com `avisar=False`, para trabalho que o usuário não pediu, como baixar capas). A thread não é morta: Python não interrompe thread, então `cancelar()` é cooperativo.
+- `executar` continua na thread da interface, porque provider pode precisar dela (o MOIRAI lê a área de transferência). O trabalho demorado sai por `rodar_em_segundo_plano`.
+
+**Itens contextuais (0.7.0).** `itens_contextuais()` devolve rótulos que o provider quer mostrar agora no anel central, fora da categoria dele. É a forma genérica do indicador de downloads que o Menu Radial antigo tinha preso ao Anime Tracker da GAIA. O popup coleta esses itens junto da checagem de disponibilidade, na mesma thread e no mesmo prazo, põe no fim do anel e nunca os salva nos favoritos. Clique passa por `executar_provider` com o rótulo, pelo mesmo portão de confirmação; clique do meio não favorita.
 
 - **`iris/plugins/base.py::ActionProvider`** - interface mínima:
   `id`, `rotulo_categoria`, `esta_disponivel()`, `listar_subitens()`,
@@ -125,13 +131,15 @@ A execução de uma ação sensível passa por `executar_provider`: sem um callb
   `iris_plugin_moirai`; chamado a cada repaint do popup, então precisa
   devolver algo já resolvido de antemão, nunca fazer rede/IO pesado ali).
   O popup (`iris/ui/menu_radial_qt.py`) só conhece essa interface - nunca
-  importa um plugin específico.
+  importa um plugin específico. Desde a 0.7.0 também `cancelar()`,
+  `rodar_em_segundo_plano(funcao, *args, avisar=True)` e
+  `itens_contextuais()` (ver "Regras do framework" acima).
 - **`iris/plugins/registry.py`** - `registrar_provider`/`providers_disponiveis`/
-  `provider_por_categoria`, populado por `iris/main.py` no boot (tenta
+  `itens_contextuais`/`provider_por_categoria`, populado por `iris/main.py` no boot (tenta
   `importlib.import_module("iris_plugin_gaia")` + chama `registrar()`; falha
   de import = plugin não instalado, silenciosamente ignorado).
 - **`plugins/iris_plugin_gaia/`** - pacote SEPARADO (próprio
-  `pyproject.toml`), só quem tem a GAIA instala. Ver `TODO.md` dele pro
+  `pyproject.toml`), só quem tem a GAIA instala. Ver o `README.md` dele pro
   estado de cada provider.
 
 ## O que NÃO saiu do core (generalizações intencionais)
@@ -296,8 +304,9 @@ Esta seção vale sobre o que as seções anteriores dizem de `keyboard`,
 `_PLUGINS_OPCIONAIS`, `garantir_categoria_projetos_padrao` e
 `PROJETOS_PADRAO` (mantidas como histórico).
 
-**Persistência (`iris/core/armazenamento.py`).** Três regras: caminhos
-ancorados na raiz do repositório; gravação atômica (temporário +
+**Persistência (`iris/core/armazenamento.py`, `iris/core/caminhos.py`).**
+Três regras: caminhos ancorados na raiz do repositório (`caminhos.py`);
+gravação atômica (temporário +
 `os.replace`), com `.bak` da versão anterior nos arquivos que o usuário
 edita; e leitura que distingue arquivo AUSENTE de arquivo ILEGÍVEL. Só o
 ausente gera o padrão em silêncio. O ilegível é renomeado pra
@@ -305,6 +314,13 @@ ausente gera o padrão em silêncio. O ilegível é renomeado pra
 `except Exception: pass` antigo transformava um JSON truncado em "primeira
 execução" e gravava o padrão por cima. `apps_escaneados.json` é a exceção
 (reconstruível: ilegível vira vazio).
+
+Desde a 0.7.0 o `armazenamento.py` é a cópia do componente `json-atomico` da
+GAIA (`Project-GAIA/docs/COMPONENTES.md`) e não se edita aqui. O dado do
+usuário usa `ler_json_estrito` (o IRIS decide e avisa), o escaneamento usa o
+`ler_json` tolerante. Os caminhos saíram para `caminhos.py` para a cópia
+ficar idêntica à fonte. O `iris/registro.py` também é cópia marcada
+(componente `log`).
 
 **Cache validado pelo disco (`radial_menu._carregar`).** A regra "sem cache"
 de 2026-09-06 existia pra edição feita por fora não se perder. Ela continua
@@ -360,7 +376,7 @@ Qt (`IrisApp.comando_recebido`). Texto puro, sem HTTP: o único cliente é a
 GAIA na mesma máquina e o protocolo cabe numa linha. Só 127.0.0.1.
 
 **Sem ícone (`IRIS_SEM_ICONE_BANDEJA=1`).** Quem liga o IRIS decide: a GAIA
-marca a variável e controla o IRIS pelo menu da bandeja dela (Sentinelas);
+marca a variável e controla o IRIS pela linha IRIS da janela da bandeja dela;
 o `.vbs` do IRIS não marca e o ícone aparece. Sem ícone,
 `QSystemTrayIcon.showMessage` não tem onde mostrar o balão, então os avisos
 vão para a Caixa de Avisos da GAIA (0.6.0): `avisos.enviar_para_gaia` faz
@@ -375,3 +391,37 @@ canal, não: o `activateWindow` só piscava a barra de tarefas e o menu ficava
 sem teclado, o que quebra Esc, busca e o fechamento ao perder o foco.
 `AttachThreadInput` com a thread da janela da frente, `SetForegroundWindow`
 e desligar a ligação logo depois resolve sem simular teclas.
+
+## 0.7.0 (2026-12-07): busca global, desenho separado, contrato de plugins
+
+**Busca global.** Antes, digitar só filtrava os anéis abertos: um app fora
+dos favoritos e das categorias abertas não aparecia. Agora o anel central,
+com busca, mostra os favoritos que batem e depois tudo o que o IRIS conhece
+(apps fixos, escaneados e manuais, e pastas), com quem começa pelo texto na
+frente (`geometria_radial.resultados_busca`, pura e testada). A lista de apps
+é lida na primeira tecla, não na abertura, para o popup continuar abrindo sem
+disco. O resultado fica no próprio anel central em vez de num anel novo:
+clique, Enter, clique do meio e paginação já funcionavam ali.
+
+**Desenho separado.** `menu_radial_qt.py` passava de 1.180 linhas.
+A pintura (`_pintar`, `_desenhar_anel`, `_renderizar_brilho`,
+`_resolver_item`, `_path_fatia`, `paintEvent`) e o que só ela usa (cores,
+ícones fixos, cache de pixmaps) foram para `desenho_radial.py`, como mixin
+`DesenhoRadial`: lê o estado do popup e não o altera, a não ser o cache do
+brilho. `capacidade_nivel` e `categoria_favoritavel` moram lá porque o
+desenho também as usa e o mixin não pode importar de `menu_radial_qt.py`.
+
+**Testes com Qt.** `testes/testar_popup.py` cria o popup com
+`QT_QPA_PLATFORM=offscreen` e exercita clique, clique do meio, Alt+arrastar,
+setas, Enter, Esc, Backspace, busca global, item contextual e a pintura
+(`grab()`), com `_lancar` e `_executar_item` trocados por listas: nada abre.
+
+**Componentes.** `iris/registro.py` virou a cópia marcada do componente
+`log` e `iris/core/armazenamento.py` a do `json-atomico`; os caminhos saíram
+para `iris/core/caminhos.py`. `ler_json_ou` deu lugar ao `ler_json` tolerante
+do componente, que agora também guarda o arquivo estragado e tenta o `.bak`
+no escaneamento; `ler_json` estrito virou `ler_json_estrito`.
+
+**Atalho visível.** As Configurações mostram o modo do atalho (nativo ou
+compartilhado), que antes só aparecia no log, por `modo_atalho()` passado
+pelo `IrisApp`.

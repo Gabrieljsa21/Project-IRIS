@@ -2,38 +2,16 @@
 
 ## Pendências do core (podem ser resolvidas só neste repo)
 
-- Cobertura automatizada das INTERAÇÕES do popup (clique, arrasto com Alt,
-  teclado) ainda não está na suíte: `testes/` cobre persistência, descoberta
-  de projetos, geometria, atalho, busca e o contrato de plugins, tudo sem Qt.
-  As interações foram exercitadas por um roteiro fora da tela na 0.4.0, mas
-  ele não faz parte do `pytest` (precisa de `QApplication`; no CI rodaria com
-  `QT_QPA_PLATFORM=offscreen`).
-- A busca por digitação filtra só os anéis ABERTOS (favoritos + categorias
-  abertas). Um app que não está nos favoritos nem numa categoria aberta não
-  aparece. Busca global (todos os apps conhecidos, resultado num anel
-  próprio) daria mais valor ao teclado.
-- Manifesto de capacidades dos plugins (`iris/plugins/base.py`/`registry.py`,
-  2026-09-07) não obriga um provider com capacidade sensível a implementar
-  `confirmacao_para` (herda `None` da base e executa sem confirmação
-  nenhuma) - a checagem hoje só rejeita capacidade desconhecida/timeout
-  inválido, não força o autor do provider a se comportar. `tempo_limite_
-  segundos`/`cancelar()` também não têm enforcement nenhum do framework,
-  são só validados no registro e exibidos na tela de Plugins - cada
-  provider precisa implementar seu próprio timeout/cancelamento na prática.
-  Achado numa revisão (ver `docs/ARQUITETURA.md`, seção "Capacidades e
-  autorização").
-- Indicador contextual de "downloads ativos" (existia no Menu Radial
-  original, injetado como favorito temporário quando havia download de
-  anime em andamento) foi removido do core na extração - era 100%
-  específico do Anime Tracker da GAIA. Se fizer sentido reintroduzir algo
-  parecido de forma genérica (um plugin "empurrando" um item contextual pro
-  anel de favoritos), precisa de um hook novo em `ActionProvider`
-  (`iris/plugins/base.py`) - não existe hoje.
-- `iris/ui/menu_radial_qt.py` ainda concentra desenho e interação (cerca de
-  1.200 linhas). A geometria já saiu pra `geometria_radial.py`; separar o
-  desenho (`_desenhar_anel`, `_pintar`) é o próximo corte natural.
-- A tela de Configurações não mostra em qual modo o atalho está (nativo ou
-  compartilhado); hoje isso só aparece no log.
+- Alt+arrastar fica bloqueado enquanto houver item contextual de plugin no
+  anel central (a conta de "todos os favoritos visíveis" inclui o item
+  temporário). Dá para descontar os contextuais na checagem e no salvamento
+  (`mousePressEvent` e `mouseReleaseEvent` de `iris/ui/menu_radial_qt.py`).
+
+## Pendências que dependem de outro projeto
+
+- O MOIRAI pode usar `itens_contextuais()` (`iris/plugins/base.py`) para
+  mostrar downloads em andamento no anel central, como fazia o Menu Radial
+  antigo. Falta uma rota no MOIRAI que diga quantos downloads estão ativos.
 
 ## Sem pendência (decisões já resolvidas na extração)
 

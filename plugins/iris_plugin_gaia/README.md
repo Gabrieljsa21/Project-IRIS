@@ -30,4 +30,11 @@ Assistente de Animes deixou de ser hospedado pela GAIA (agora é processo
 próprio, Project MOIRAI, porta 8768) - ver `README.md`/`docs/TODO.md` daquele
 pacote pro que existe/está pendente lá.
 
-Ver `docs/TODO.md` pro que ainda falta/está fora de escopo.
+## Contrato com o IRIS (0.7.0)
+
+- Os três providers declaram `controlar_janela` e por isso implementam
+  `confirmacao_para`: o Avatar pede confirmação para fechar o overlay; os
+  outros devolvem `None` (só comandos reversíveis).
+- As chamadas HTTP saem por `rodar_em_segundo_plano`, com o prazo de 2 s de
+  cada provider; passou disso, o usuário recebe um aviso.
+- Avisos ao usuário passam por `avisar_usuario` do IRIS, nunca por `print`.

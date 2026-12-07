@@ -57,8 +57,8 @@ def testar_edicao_por_fora_nao_e_perdida(dados_isolados):
 def testar_leituras_repetidas_nao_releem_o_arquivo(dados_isolados, monkeypatch):
     radial_menu.obter_favoritos()
     leituras = []
-    original = armazenamento.ler_json
-    monkeypatch.setattr(armazenamento, "ler_json", lambda c: leituras.append(c) or original(c))
+    original = armazenamento.ler_json_estrito
+    monkeypatch.setattr(armazenamento, "ler_json_estrito", lambda c: leituras.append(c) or original(c))
     for _ in range(50):
         radial_menu.obter_categorias()
         radial_menu.obter_apelido("x")
@@ -71,7 +71,7 @@ def testar_gravacao_nao_deixa_temporario(dados_isolados):
     radial_menu.salvar_favoritos(["a"])
     radial_menu.salvar_favoritos(["a", "b"])
     nomes = set(os.listdir(tmp))
-    assert "menu_radial_config.json.tmp" not in nomes
+    assert not [n for n in nomes if n.endswith(".tmp")]
     assert "menu_radial_config.json.bak" in nomes
 
 

@@ -12,11 +12,33 @@ foi documentada retroativamente; o histórico versionado começa em `0.1.0`.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-07
+
+### Adicionado
+
+- **Busca global:** digitar no menu procura em todos os apps e pastas que o IRIS conhece, e não só nos anéis abertos. O anel central mostra primeiro os favoritos que batem e depois o resto, com quem começa pelo texto na frente.
+- **Modo do atalho nas Configurações:** a linha do atalho mostra se ele está no modo nativo ou compartilhado, com a explicação no hover.
+- **Itens contextuais de plugin** (`itens_contextuais`): um plugin pode pôr um item temporário no fim do anel central; ele some sozinho e nunca entra nos favoritos.
+- **Testes de interação do popup** (`testes/testar_popup.py`, Qt fora da tela): clique, clique do meio, Alt+arrastar, teclado, busca global, item contextual e pintura.
+
+### Alterado
+
+- **Contrato de plugins cobrado pelo framework:** provider com capacidade sensível precisa implementar `confirmacao_para`, senão o registro o recusa; a checagem de disponibilidade respeita o `tempo_limite_segundos` de cada provider; `rodar_em_segundo_plano` vigia o prazo do trabalho, chama `cancelar()` e avisa o usuário quando ele estoura. Os plugins da GAIA e do MOIRAI já seguem o contrato.
+- **Avisos dos plugins** saem por `avisar_usuario` em vez de `print`, que no `pythonw` não chegava a ninguém, e com texto curto.
+- **Desenho do popup** em `iris/ui/desenho_radial.py`; `menu_radial_qt.py` fica com estado e interação (de 1.180 para cerca de 840 linhas).
+- **Componentes do ecossistema:** `iris/registro.py` é a cópia do componente `log` e `iris/core/armazenamento.py` a do `json-atomico`, com os caminhos em `iris/core/caminhos.py`. O escaneamento de apps passa a guardar o arquivo estragado e tentar o `.bak` em vez de recomeçar vazio.
+
+### Corrigido
+
+- O controle do IRIS ligado pela GAIA fica na linha IRIS da janela da bandeja da GAIA, e não mais em "Sentinelas" (README e arquitetura).
+- A versão da GAIA que recebe `/iris/aviso` é a 0.176.0 (entrada da 0.6.0 corrigida).
+- Referências mortas nos plugins (`docs/TODO.md` inexistente e caminhos antigos da GAIA).
+
 ## [0.6.0] - 2026-12-06
 
 ### Alterado
 
-- **Avisos na Caixa de Avisos da GAIA:** ligado pela GAIA (`IRIS_SEM_ICONE_BANDEJA=1`), o IRIS manda cada aviso para `POST /iris/aviso` na ponte da GAIA (porta 8766, `avisos.enviar_para_gaia`, numa thread à parte para não travar o menu). Lá ele entra na categoria IRIS, que sai em toast por padrão (GAIA 0.170.0). Se a GAIA não responder, o aviso fica só no log. Aberto sozinho pelo `.vbs`, segue o balão da bandeja do IRIS.
+- **Avisos na Caixa de Avisos da GAIA:** ligado pela GAIA (`IRIS_SEM_ICONE_BANDEJA=1`), o IRIS manda cada aviso para `POST /iris/aviso` na ponte da GAIA (porta 8766, `avisos.enviar_para_gaia`, numa thread à parte para não travar o menu). Lá ele entra na categoria IRIS, que sai em toast por padrão (GAIA 0.176.0). Se a GAIA não responder, o aviso fica só no log. Aberto sozinho pelo `.vbs`, segue o balão da bandeja do IRIS.
 
 ### Removido
 

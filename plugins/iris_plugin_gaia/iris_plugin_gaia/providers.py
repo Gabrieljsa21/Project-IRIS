@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
 """Os 3 `ActionProvider` que conectam o IRIS à GAIA - todos funcionais hoje,
-ver `docs/TODO.md` deste pacote pro detalhe de cada um. O 4º (`AnimeTrackerProvider`)
-mudou pra `iris_plugin_moirai` em 2026-08-24 (ver esse pacote/docs/ARQUITETURA.md)."""
+ver o `README.md` deste pacote pro detalhe de cada um. O 4º (`AnimeTrackerProvider`)
+mudou pra `iris_plugin_moirai` em 2026-08-24 (ver o README.md dele)."""
 
 import json
 import os
 import socket
-import threading
 import urllib.parse
 import urllib.request
 
+from iris.core.avisos import avisar_usuario
 from iris.plugins.base import ActionProvider
 
 # Base da API HTTP local do overlay (`vtuber_overlay.py`, porta 8765 - já
@@ -21,12 +21,11 @@ URL_BASE_OVERLAY = os.environ.get("IRIS_GAIA_OVERLAY_URL", "http://127.0.0.1:876
 # Servidor novo (2026-08-21) pra "Funções da Gaia" - roda no PROCESSO
 # PRINCIPAL da GAIA (`integrations/iris_bridge.py`), sempre ativo, diferente
 # do 8765 acima (que só sobe se o Avatar Virtual estiver ligado). Ver
-# `docs/TODO.md` deste pacote.
+# o `README.md` deste pacote.
 URL_BASE_BRIDGE = os.environ.get("IRIS_GAIA_BRIDGE_URL", "http://127.0.0.1:8766")
 
-# Mesmo mapa rótulo -> rota de `Project G.A.I.A/assistant/ui/menu_radial_qt.py`
-# (`_ROTULO_PARA_ROTA_OVERLAY`) - as rotas em si não mudam entre GAIA e IRIS,
-# só quem as chama.
+# Rótulo -> rota da API do overlay. Veio do `_ROTULO_PARA_ROTA_OVERLAY` do
+# Menu Radial antigo da GAIA; as rotas são as mesmas, só mudou quem as chama.
 ROTULO_PARA_ROTA_OVERLAY = {
     "🔒 Travar/Destravar": "/lock/toggle",
     "👆 Click-through": "/click/toggle",
@@ -57,8 +56,7 @@ def _porta_responde(url_base, timeout=0.3):
 class AvatarOverlayProvider(ActionProvider):
     """FUNCIONAL - reaproveita a API HTTP já existente do overlay (porta
     8765), sem nenhuma mudança do lado da GAIA. Ponto de acoplamento #2 da
-    extração original (`_chamar_overlay`, `Project G.A.I.A/assistant/ui/
-    menu_radial_qt.py`)."""
+    extração original (`_chamar_overlay` do Menu Radial antigo da GAIA)."""
 
     id = "gaia_avatar_overlay"
     rotulo_categoria = "🖥️ Avatar (Overlay)"
@@ -87,8 +85,8 @@ class AvatarOverlayProvider(ActionProvider):
             try:
                 urllib.request.urlopen(urllib.request.Request(URL_BASE_OVERLAY + rota, method="POST"), timeout=2)
             except Exception:
-                print(" [SISTEMA] IRIS (plugin GAIA): Avatar Overlay não respondeu - confira se a GAIA está rodando com o overlay ligado.")
-        threading.Thread(target=_chamar, daemon=True).start()
+                avisar_usuario("O overlay da GAIA não respondeu.")
+        self.rodar_em_segundo_plano(_chamar)
 
 
 class AnimacoesVTSProvider(ActionProvider):
@@ -106,6 +104,9 @@ class AnimacoesVTSProvider(ActionProvider):
 
     def capacidades(self):
         return {"rede", "controlar_janela"}
+
+    def confirmacao_para(self, item):
+        return None  # só comandos reversíveis
 
     def __init__(self):
         self._rotulo_para_arquivo = {}
@@ -137,8 +138,8 @@ class AnimacoesVTSProvider(ActionProvider):
                 rota = "/vts/expressao/" + urllib.parse.quote(arquivo, safe="")
                 urllib.request.urlopen(urllib.request.Request(URL_BASE_OVERLAY + rota, method="POST"), timeout=2)
             except Exception:
-                print(" [SISTEMA] IRIS (plugin GAIA): não consegui ativar a expressão - confira se a GAIA está rodando com o overlay ligado.")
-        threading.Thread(target=_chamar, daemon=True).start()
+                avisar_usuario("Expressão não ativada: o overlay da GAIA não respondeu.")
+        self.rodar_em_segundo_plano(_chamar)
 
 
 class FuncoesGaiaProvider(ActionProvider):
@@ -154,6 +155,9 @@ class FuncoesGaiaProvider(ActionProvider):
 
     def capacidades(self):
         return {"rede", "controlar_janela"}
+
+    def confirmacao_para(self, item):
+        return None  # só comandos reversíveis
 
     def esta_disponivel(self):
         return _porta_responde(URL_BASE_BRIDGE)
@@ -175,9 +179,9 @@ class FuncoesGaiaProvider(ActionProvider):
                 )
                 urllib.request.urlopen(req, timeout=2)
             except Exception:
-                print(" [SISTEMA] IRIS (plugin GAIA): não consegui abrir a função - confira se a GAIA está rodando.")
-        threading.Thread(target=_chamar, daemon=True).start()
+                avisar_usuario("Função não aberta: a GAIA não respondeu.")
+        self.rodar_em_segundo_plano(_chamar)
 
 # 🔥 `AnimeTrackerProvider` mudou pra `iris_plugin_moirai` em 2026-08-24 - o
 # Assistente de Animes deixou de ser hospedado pela GAIA (processo próprio,
-# Project-MOIRAI, porta 8768) - ver docs/ARQUITETURA.md e o docs/TODO.md do plugin novo.
+# Project-MOIRAI, porta 8768) - ver o README.md de `iris_plugin_moirai`.

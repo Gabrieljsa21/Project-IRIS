@@ -87,3 +87,22 @@ def testar_atalho_tolerante_e_canonico():
 def testar_atalho_invalido(texto):
     with pytest.raises(AtalhoInvalido):
         interpretar_atalho(texto)
+
+
+def testar_busca_global_poe_favoritos_antes_e_prefixo_na_frente():
+    from iris.ui.geometria_radial import resultados_busca
+    favoritos = ["calculadora", "📁 Jogos", "🎮 Steam"]
+    universo = ["bloco de notas", "calculadora", "Cálculo Pro", "minecraft", "📁 Calc antigos", "Excel calc"]
+    assert resultados_busca("calc", favoritos, universo) == [
+        "calculadora", "Cálculo Pro", "📁 Calc antigos", "Excel calc"]
+
+
+def testar_busca_global_sem_consulta_devolve_favoritos():
+    from iris.ui.geometria_radial import resultados_busca
+    assert resultados_busca("", ["a", "b"], ["c"]) == ["a", "b"]
+
+
+def testar_busca_global_usa_apelido():
+    from iris.ui.geometria_radial import resultados_busca
+    apelidos = {"mixer de volume": "som do pc"}
+    assert resultados_busca("pc", [], ["mixer de volume", "tela"], apelidos.get) == ["mixer de volume"]
