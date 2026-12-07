@@ -55,3 +55,80 @@ def testar_contrato_de_capacidades():
 if __name__ == "__main__":
     testar_contrato_de_capacidades()
     print("OK: manifesto, fail-closed e confirmação de plugins validados")
+
+
+class _Lento(ActionProvider):
+    id = "lento"
+    rotulo_categoria = "Lento"
+    tempo_limite_segundos = 0.1
+
+    def __init__(self, espera=1.0):
+        import threading
+        self.espera = espera
+        self.cancelado = threading.Event()
+
+    def cancelar(self):
+        self.cancelado.set()
+
+    def esta_disponivel(self):
+        import time
+        time.sleep(self.espera)
+        return True
+
+    def listar_subitens(self):
+        return []
+
+    def executar(self, item):
+        pass
+
+    def itens_contextuais(self):
+        return ["⏳ 2 downloads"]
+
+
+def testar_capacidade_sensivel_exige_confirmacao_explicita():
+    class _SemConfirmacao(_Lento):
+        id = "sem_confirmacao"
+
+        def capacidades(self):
+            return {"abrir_processo"}
+
+    import pytest
+    with pytest.raises(ValueError, match="confirmacao_para"):
+        registry.registrar_provider(_SemConfirmacao())
+
+    class _ComConfirmacao(_SemConfirmacao):
+        id = "com_confirmacao"
+
+        def confirmacao_para(self, item):
+            return None
+
+    registry.registrar_provider(_ComConfirmacao())
+    registry.remover_provider("com_confirmacao")
+
+
+def testar_disponibilidade_respeita_o_prazo():
+    import time
+    rapido, lento = _Lento(espera=0), _Lento(espera=2)
+    rapido.id, rapido.rotulo_categoria = "rapido", "Rápido"
+    registry.registrar_provider(rapido)
+    registry.registrar_provider(lento)
+    try:
+        inicio = time.monotonic()
+        disponiveis = registry.providers_disponiveis()
+        assert time.monotonic() - inicio < 1
+        assert [p.id for p in disponiveis] == ["rapido"]
+        assert registry.itens_contextuais(disponiveis) == {"⏳ 2 downloads": rapido}
+    finally:
+        registry.remover_provider("rapido")
+        registry.remover_provider("lento")
+
+
+def testar_trabalho_em_segundo_plano_estourado_e_cancelado(dados_isolados):
+    import threading
+    _, avisos = dados_isolados
+    provider = _Lento()
+    liberar = threading.Event()
+    provider.rodar_em_segundo_plano(liberar.wait, 5)
+    assert provider.cancelado.wait(2)
+    liberar.set()
+    assert avisos == ["Lento: sem resposta em 0.1 s."]

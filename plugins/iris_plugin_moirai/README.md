@@ -34,3 +34,11 @@ o plugin (nunca derruba o core).
   downloads". O item continua disponível mesmo quando não há episódio pronto.
 
 Ver `docs/TODO.md` pro que ainda falta.
+
+## Contrato com o IRIS (0.7.0)
+
+- Declara `abrir_processo` e `gravar_arquivo`, então implementa
+  `confirmacao_para` (pede confirmação para "Adicionar Anime").
+- Rede e downloads saem por `rodar_em_segundo_plano`, com o prazo de 30 s;
+  a capa usa `avisar=False` e só registra no log se demorar.
+- Avisos ao usuário passam por `avisar_usuario` do IRIS, nunca por `print`.
