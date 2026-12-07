@@ -13,9 +13,9 @@ a outro programa. Nos dois modos a chamada chega aqui já na thread do Qt.
 Sem ícone próprio (0.5.0): com `IRIS_SEM_ICONE_BANDEJA=1` no ambiente (a GAIA
 marca ao ligar o IRIS), o ícone da bandeja não aparece e o controle passa a
 ser o menu da bandeja da GAIA, que fala com o IRIS pelo canal de comandos
-(`iris/core/canal.py`, porta 8767). Os avisos vão para um aviso flutuante
-próprio (`iris/ui/aviso_flutuante.py`). Ligado pelo `.vbs` do próprio IRIS,
-o ícone continua."""
+(`iris/core/canal.py`, porta 8767). Os avisos vão para a Caixa de Avisos da
+GAIA (`avisos.enviar_para_gaia`, 0.6.0). Ligado pelo `.vbs` do próprio IRIS,
+o ícone e o balão dele continuam."""
 import importlib
 import os
 import sys
@@ -133,16 +133,15 @@ class IrisApp(QObject):
         self._janela_config = None
 
     def configurar_avisos(self, com_icone):
-        """Com ícone, o aviso sai em balão da bandeja; sem ícone, no aviso
-        flutuante. Em ambos os casos passa pelo sinal (thread do Qt)."""
+        """Com ícone, o aviso sai em balão da bandeja (pelo sinal, na thread do
+        Qt); sem ícone, vai para a Caixa de Avisos da GAIA."""
         if com_icone:
             self.aviso_recebido.connect(
                 lambda mensagem: self.tray_icon.showMessage("IRIS", mensagem, QSystemTrayIcon.Information, 6000)
             )
+            avisos.definir_notificador(self.aviso_recebido.emit)
         else:
-            from iris.ui.aviso_flutuante import mostrar_aviso
-            self.aviso_recebido.connect(mostrar_aviso)
-        avisos.definir_notificador(self.aviso_recebido.emit)
+            avisos.definir_notificador(avisos.enviar_para_gaia)
 
     def montar_bandeja(self, app):
         caminho_icone = os.path.join(armazenamento.RAIZ_PROJETO, "assets", "icones", "menu_radial_botao.png")
