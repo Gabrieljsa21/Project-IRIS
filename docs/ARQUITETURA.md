@@ -121,7 +121,7 @@ A execução de uma ação sensível passa por `executar_provider`: sem um callb
 - `tempo_limite_segundos` vale na checagem de disponibilidade (quem passa do prazo conta como indisponível e não segura o popup) e em `rodar_em_segundo_plano`, o jeito de um provider fazer rede ou IO: estourado o prazo, o framework chama `cancelar()` e avisa o usuário (ou só registra no log, com `avisar=False`, para trabalho que o usuário não pediu, como baixar capas). A thread não é morta: Python não interrompe thread, então `cancelar()` é cooperativo.
 - `executar` continua na thread da interface, porque provider pode precisar dela (o MOIRAI lê a área de transferência). O trabalho demorado sai por `rodar_em_segundo_plano`.
 
-**Itens contextuais (0.7.0).** `itens_contextuais()` devolve rótulos que o provider quer mostrar agora no anel central, fora da categoria dele. É a forma genérica do indicador de downloads que o Menu Radial antigo tinha preso ao Anime Tracker da GAIA. O popup coleta esses itens junto da checagem de disponibilidade, na mesma thread e no mesmo prazo, põe no fim do anel e nunca os salva nos favoritos. Clique passa por `executar_provider` com o rótulo, pelo mesmo portão de confirmação; clique do meio não favorita.
+**Sem item contextual (0.8.0).** A 0.7.0 trouxe `itens_contextuais()`, para um plugin pôr um item temporário no anel central: a forma genérica do indicador de downloads do Menu Radial antigo. Saiu na 0.8.0 sem nunca ter tido usuário. Os downloads do MOIRAI terminam em segundos, então o item apareceria e sumiria antes de ser lido (decisão do usuário, 2026-12-07). Se um plugin precisar disso de verdade, o desenho está no histórico da 0.7.0.
 
 - **`iris/plugins/base.py::ActionProvider`** - interface mínima:
   `id`, `rotulo_categoria`, `esta_disponivel()`, `listar_subitens()`,
@@ -131,11 +131,11 @@ A execução de uma ação sensível passa por `executar_provider`: sem um callb
   `iris_plugin_moirai`; chamado a cada repaint do popup, então precisa
   devolver algo já resolvido de antemão, nunca fazer rede/IO pesado ali).
   O popup (`iris/ui/menu_radial_qt.py`) só conhece essa interface - nunca
-  importa um plugin específico. Desde a 0.7.0 também `cancelar()`,
-  `rodar_em_segundo_plano(funcao, *args, avisar=True)` e
-  `itens_contextuais()` (ver "Regras do framework" acima).
+  importa um plugin específico. Desde a 0.7.0 também `cancelar()` e
+  `rodar_em_segundo_plano(funcao, *args, avisar=True)` (ver "Regras do
+  framework" acima).
 - **`iris/plugins/registry.py`** - `registrar_provider`/`providers_disponiveis`/
-  `itens_contextuais`/`provider_por_categoria`, populado por `iris/main.py` no boot (tenta
+  `provider_por_categoria`, populado por `iris/main.py` no boot (tenta
   `importlib.import_module("iris_plugin_gaia")` + chama `registrar()`; falha
   de import = plugin não instalado, silenciosamente ignorado).
 - **`plugins/iris_plugin_gaia/`** - pacote SEPARADO (próprio
@@ -413,7 +413,7 @@ desenho também as usa e o mixin não pode importar de `menu_radial_qt.py`.
 
 **Testes com Qt.** `testes/testar_popup.py` cria o popup com
 `QT_QPA_PLATFORM=offscreen` e exercita clique, clique do meio, Alt+arrastar,
-setas, Enter, Esc, Backspace, busca global, item contextual e a pintura
+setas, Enter, Esc, Backspace, busca global e a pintura
 (`grab()`), com `_lancar` e `_executar_item` trocados por listas: nada abre.
 
 **Componentes.** `iris/registro.py` virou a cópia marcada do componente

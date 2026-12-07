@@ -81,9 +81,6 @@ class _Lento(ActionProvider):
     def executar(self, item):
         pass
 
-    def itens_contextuais(self):
-        return ["⏳ 2 downloads"]
-
 
 def testar_capacidade_sensivel_exige_confirmacao_explicita():
     class _SemConfirmacao(_Lento):
@@ -117,7 +114,6 @@ def testar_disponibilidade_respeita_o_prazo():
         disponiveis = registry.providers_disponiveis()
         assert time.monotonic() - inicio < 1
         assert [p.id for p in disponiveis] == ["rapido"]
-        assert registry.itens_contextuais(disponiveis) == {"⏳ 2 downloads": rapido}
     finally:
         registry.remover_provider("rapido")
         registry.remover_provider("lento")

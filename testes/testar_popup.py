@@ -1,5 +1,5 @@
 """Interações do popup radial (clique, clique do meio, Alt+arrastar, teclado,
-busca global, item contextual de plugin) com o Qt fora da tela
+busca global) com o Qt fora da tela
 (`QT_QPA_PLATFORM=offscreen`): nenhuma janela aparece e nada é lançado."""
 import math
 import os
@@ -15,7 +15,6 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
 from iris.core import hardware_monitor, radial_menu
-from iris.plugins.base import ActionProvider
 from iris.ui import menu_radial_qt
 from iris.ui.geometria_radial import RAIO_EXTERNO_1, RAIO_INTERNO, angulo_item, fatia_no_anel
 
@@ -94,29 +93,6 @@ def testar_setas_escolhem_e_enter_ativa(popup):
     QTest.keyClick(popup, Qt.Key_Right)
     QTest.keyClick(popup, Qt.Key_Return)
     assert popup.lancados == ["youtube"]
-
-
-def testar_item_contextual_aparece_no_fim_e_executa_pelo_plugin(popup):
-    class _Downloads(ActionProvider):
-        id = "downloads"
-        rotulo_categoria = "📥 Downloads"
-
-        def esta_disponivel(self):
-            return True
-
-        def listar_subitens(self):
-            return []
-
-        def executar(self, item):
-            pass
-
-    provider = _Downloads()
-    popup._ao_receber_plugins(([], {"⏳ 2 downloads": provider}))
-    assert popup.rotulos[-1] == "⏳ 2 downloads"
-    QTest.mouseClick(popup, Qt.MiddleButton, Qt.NoModifier, _ponto_favorito(popup, 3))
-    assert "⏳ 2 downloads" not in radial_menu.obter_favoritos()
-    QTest.mouseClick(popup, Qt.LeftButton, Qt.NoModifier, _ponto_favorito(popup, 3))
-    assert popup.executados == [("📥 Downloads", "⏳ 2 downloads")]
 
 
 def testar_pintura_com_anel_aberto_e_busca(popup):

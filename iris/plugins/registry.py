@@ -108,25 +108,6 @@ def disponiveis_em_cache():
     return [p for p in _providers if p.id in ids]
 
 
-def _contextuais_de(provider):
-    try:
-        return [str(i) for i in (provider.itens_contextuais() or [])]
-    except Exception:
-        registro.exception("Plugin '%s': itens_contextuais() falhou", provider.id)
-        return []
-
-
-def itens_contextuais(providers):
-    """{rótulo: provider} dos itens que os providers dados querem no anel de
-    favoritos agora. Mesmo prazo e paralelismo da disponibilidade; rótulo
-    repetido fica com o primeiro provider."""
-    itens = {}
-    for provider, rotulos in zip(providers, _resultados_no_prazo(list(providers), _contextuais_de, [])):
-        for rotulo in rotulos:
-            itens.setdefault(rotulo, provider)
-    return itens
-
-
 def provider_por_categoria(rotulo_categoria):
     for provider in _providers:
         if provider.rotulo_categoria == rotulo_categoria:

@@ -144,7 +144,7 @@ class RadialMenuQt(DesenhoRadial, QWidget):
     # Resultado de trabalho feito em thread comum volta pra thread do Qt por
     # sinal - nunca mexer no widget (nem `update()`) de fora dela.
     _metricas_prontas = Signal(dict)
-    _plugins_prontos = Signal(object)   # (disponíveis, {rótulo contextual: provider})
+    _plugins_prontos = Signal(list)
 
     def __init__(self):
         super().__init__()
@@ -152,11 +152,10 @@ class RadialMenuQt(DesenhoRadial, QWidget):
         # checagem (sem rede) e se corrige quando a checagem em segundo plano
         # terminar - o popup nunca espera o timeout de um serviço parado.
         self._plugins = {p.rotulo_categoria: p for p in plugin_registry.disponiveis_em_cache()}
-        self._contextuais = {}   # itens que um plugin pôs no anel de favoritos agora (`itens_contextuais`)
         self._plugins_prontos.connect(self._ao_receber_plugins)
         self._metricas_prontas.connect(self._ao_receber_metricas)
         self._cache_brilho = {}
-        self.favoritos_completos = self._favoritos_com_contextuais()
+        self.favoritos_completos = _favoritos_efetivos(self._plugins)
         self.pagina_1 = 0
         self.total_paginas_1 = 1
         self.rotulos = []
@@ -209,28 +208,19 @@ class RadialMenuQt(DesenhoRadial, QWidget):
 
         threading.Thread(target=self._checar_plugins, daemon=True).start()
 
-    def _favoritos_com_contextuais(self):
-        """Favoritos que aparecem agora + os itens contextuais dos plugins,
-        no fim do anel (nunca salvos nos favoritos)."""
-        favoritos = _favoritos_efetivos(self._plugins)
-        return favoritos + [r for r in self._contextuais if r not in favoritos]
-
     def _checar_plugins(self):
         disponiveis = plugin_registry.atualizar_disponibilidade()
-        contextuais = plugin_registry.itens_contextuais(disponiveis)
         try:
-            self._plugins_prontos.emit((disponiveis, contextuais))
+            self._plugins_prontos.emit(disponiveis)
         except RuntimeError:
             pass  # popup já foi fechado
 
-    def _ao_receber_plugins(self, resultado):
-        disponiveis, contextuais = resultado
+    def _ao_receber_plugins(self, disponiveis):
         novos = {p.rotulo_categoria: p for p in disponiveis}
-        if set(novos) == set(self._plugins) and list(contextuais) == list(self._contextuais):
+        if set(novos) == set(self._plugins):
             return
         self._plugins = novos
-        self._contextuais = contextuais
-        self.favoritos_completos = self._favoritos_com_contextuais()
+        self.favoritos_completos = _favoritos_efetivos(self._plugins)
         if any(n["categoria"] not in novos and plugin_registry.provider_por_categoria(n["categoria"]) for n in self.pilha):
             self.pilha = []
             self._reposicionar_para_profundidade()
@@ -565,12 +555,6 @@ class RadialMenuQt(DesenhoRadial, QWidget):
                     self._recalcular_exibidos()
                     self.update()
                 return
-            provider_contextual = self._contextuais.get(rotulo)
-            if provider_contextual is not None:
-                if botao == Qt.LeftButton:
-                    self.close()
-                    self._executar_item(provider_contextual.rotulo_categoria, rotulo)
-                return
             if botao == Qt.MiddleButton:
                 self._alternar_favorito(rotulo)
                 return
@@ -656,7 +640,7 @@ class RadialMenuQt(DesenhoRadial, QWidget):
         if self._arrastando_indice is not None:
             self._arrastando_indice = None
             radial_menu.salvar_favoritos(list(self.rotulos))
-            self.favoritos_completos = self._favoritos_com_contextuais()
+            self.favoritos_completos = _favoritos_efetivos(self._plugins)
             self._atualizar_icone_cursor(bool(event.modifiers() & Qt.AltModifier))
             self.update()
 
@@ -759,7 +743,7 @@ class RadialMenuQt(DesenhoRadial, QWidget):
             favoritos = favoritos + [rotulo]
             registro.info("'%s' adicionado aos favoritos.", rotulo)
         radial_menu.salvar_favoritos(favoritos)
-        self.favoritos_completos = self._favoritos_com_contextuais()
+        self.favoritos_completos = _favoritos_efetivos(self._plugins)
         self._recalcular_exibidos()
         self.update()
 
