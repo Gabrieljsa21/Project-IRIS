@@ -39,6 +39,7 @@ from iris.ui.geometria_radial import (
     ITEM_MAIS_PAGINA, MAX_NIVEIS_ANINHADOS, RAIO_EXTERNO_1, RAIO_INTERNO,
     angulo_item as _angulo_item,
     corresponde_busca,
+    resultados_busca,
     dividir_icone_rotulo as _dividir_icone_rotulo,
     fatia_no_anel as _fatia_no_anel,
     margem_ancora_que_cabe as _margem_ancora_que_cabe,
@@ -259,6 +260,7 @@ class RadialMenuQt(QWidget):
         self.pilha = []
 
         self.filtro_busca = ""
+        self._universo_busca = None     # apps e pastas conhecidos, lidos na 1ª tecla da busca
 
         self.indice_hover = None            # hover no anel de FAVORITOS (nível 0)
         self.crescimento_atual = {}         # (chave_nivel, indice) -> px crescidos
@@ -360,6 +362,15 @@ class RadialMenuQt(QWidget):
             if corresponde_busca(self.filtro_busca, _dividir_icone_rotulo(r)[1], r, radial_menu.obter_apelido(r))
         ]
 
+    def _universo(self):
+        """Tudo o que a busca global alcança além dos favoritos: apps
+        conhecidos (fixos, escaneados, manuais) e pastas. Lido uma vez por
+        popup, na primeira tecla, para a abertura não pagar a leitura."""
+        if self._universo_busca is None:
+            pastas = [f"📁 {nome}" for nome in radial_menu.obter_pastas()]
+            self._universo_busca = app_launcher_mod.listar_nomes_apps_disponiveis() + pastas
+        return self._universo_busca
+
     def _paginar(self, lista, pagina, limite):
         return paginar(lista, pagina, limite)
 
@@ -371,7 +382,10 @@ class RadialMenuQt(QWidget):
         nivel["hover"] = None
 
     def _recalcular_exibidos(self):
-        filtrados1 = self._aplicar_filtro(self.favoritos_completos)
+        if self.filtro_busca:
+            filtrados1 = resultados_busca(self.filtro_busca, self.favoritos_completos, self._universo(), radial_menu.obter_apelido)
+        else:
+            filtrados1 = self.favoritos_completos
         self.rotulos, self.pagina_1, self.total_paginas_1 = self._paginar(filtrados1, self.pagina_1, radial_menu.obter_limite_por_camada_favoritos())
         self.n = len(self.rotulos)
         self.indice_hover = None

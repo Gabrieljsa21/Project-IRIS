@@ -124,6 +124,7 @@ class IrisApp(QObject):
         self._janela_config = JanelaConfiguracoes(
             ao_mudar_atalho=self.aplicar_atalho,
             atalho_em_uso=lambda: self.atalho.atalho_atual,
+            modo_atalho=lambda: self.atalho.modo,
         )
         self._janela_config.finished.connect(self._ao_fechar_configuracoes)
         self._janela_config.show()

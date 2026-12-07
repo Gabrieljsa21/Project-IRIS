@@ -126,3 +126,22 @@ def corresponde_busca(consulta, *textos):
     textos, ignorando acento e maiúsculas."""
     q = normalizar_busca(consulta)
     return any(q in normalizar_busca(t) for t in textos if t)
+
+
+def resultados_busca(consulta, favoritos, universo, apelido=lambda r: None):
+    """Anel de favoritos durante a busca: primeiro os favoritos que batem, na
+    ordem deles; depois os outros itens conhecidos (`universo`: apps, pastas)
+    que batem e não são favoritos, com os que COMEÇAM pela consulta na frente.
+    Sem consulta, devolve os favoritos como estão."""
+    if not consulta:
+        return list(favoritos)
+
+    def bate(r):
+        return corresponde_busca(consulta, dividir_icone_rotulo(r)[1], r, apelido(r))
+
+    achados = [r for r in favoritos if bate(r)]
+    ja = set(favoritos)
+    q = normalizar_busca(consulta)
+    extras = [r for r in dict.fromkeys(universo) if r not in ja and bate(r)]
+    extras.sort(key=lambda r: (not normalizar_busca(dividir_icone_rotulo(r)[1]).startswith(q), normalizar_busca(r)))
+    return achados + extras

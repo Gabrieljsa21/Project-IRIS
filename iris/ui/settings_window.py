@@ -25,12 +25,19 @@ from iris.ui.qt_widgets import (
     avisar, confirmar_acao, executar_em_thread,
 )
 
+INFO_ATALHO = (
+    "Aceita ctrl, alt, shift, win + uma tecla (letra, número, F1-F24, space, tab...).\n"
+    "Modo nativo: o Windows reserva a combinação para o IRIS.\n"
+    "Modo compartilhado: outro programa já usa a combinação; o IRIS escuta o teclado e abre junto."
+)
+
 
 class JanelaConfiguracoes(ModalBase):
-    def __init__(self, parent=None, ao_mudar_atalho=None, atalho_em_uso=None):
+    def __init__(self, parent=None, ao_mudar_atalho=None, atalho_em_uso=None, modo_atalho=None):
         """`ao_mudar_atalho(texto) -> (ok, mensagem)` registra o atalho novo
         na hora (`iris/main.py::IrisApp.aplicar_atalho`); `atalho_em_uso()`
-        devolve o que está registrado agora. Sem eles (janela aberta fora do
+        devolve o que está registrado agora e `modo_atalho()` o modo dele
+        ("nativo" ou "compartilhado"). Sem eles (janela aberta fora do
         app, em teste), o campo só salva pra valer no próximo início."""
         super().__init__(parent)
         self.setWindowTitle("IRIS - Configurações")
@@ -38,6 +45,7 @@ class JanelaConfiguracoes(ModalBase):
         self._editando_categoria = None
         self._ao_mudar_atalho = ao_mudar_atalho
         self._atalho_em_uso = atalho_em_uso
+        self._modo_atalho = modo_atalho
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 16, 16, 16)
@@ -649,6 +657,7 @@ class JanelaConfiguracoes(ModalBase):
         linha_atalho.addWidget(botao_atalho)
         layout.addLayout(linha_atalho)
         self._descricao_atalho = criar_descricao(self._texto_atalho(atalho_atual))
+        self._descricao_atalho.setToolTip(INFO_ATALHO)
         layout.addWidget(self._descricao_atalho)
 
         # --- Perfis ---
@@ -752,7 +761,9 @@ class JanelaConfiguracoes(ModalBase):
         return widget
 
     def _texto_atalho(self, atalho):
-        return f"Em uso: {descrever_atalho(atalho)}. Aceita ctrl, alt, shift, win + uma tecla (letra, número, F1-F24, space, tab...)."
+        modo = self._modo_atalho() if self._modo_atalho else None
+        sufixo = f" · modo {modo}" if modo else ""
+        return f"Em uso: {descrever_atalho(atalho)}{sufixo}  ⓘ"
 
     def _aplicar_atalho(self):
         texto = self._campo_atalho.text().strip()
