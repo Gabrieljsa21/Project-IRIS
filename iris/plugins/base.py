@@ -5,7 +5,11 @@ sobre quem implementa (GAIA ou qualquer outra coisa). Ver `registry.py` pro
 registro consultado pelo popup, e `plugins/iris_plugin_gaia/` pro unico
 consumidor real hoje."""
 
+import logging
+import threading
 from abc import ABC, abstractmethod
+
+registro = logging.getLogger(__name__)
 
 
 CAPACIDADES_CONHECIDAS = {
@@ -15,6 +19,12 @@ CAPACIDADES_CONHECIDAS = {
     "gravar_arquivo",
     "controlar_janela",
 }
+
+# Capacidades que mexem fora do IRIS. Quem declara uma delas precisa
+# implementar `confirmacao_para` na própria classe (mesmo que devolva sempre
+# None): o registro recusa o provider que só herda o padrão, para a decisão
+# "esta ação pede confirmação?" ser sempre explícita.
+CAPACIDADES_SENSIVEIS = {"abrir_processo", "gravar_arquivo", "controlar_janela"}
 
 
 class ActionProvider(ABC):
@@ -43,8 +53,52 @@ class ActionProvider(ABC):
         return None
 
     def cancelar(self) -> None:
-        """Hook cooperativo opcional para operações futuras canceláveis."""
+        """Chamado pelo framework quando um trabalho de
+        `rodar_em_segundo_plano` passa de `tempo_limite_segundos`. O padrão
+        não faz nada; quem consegue interromper o trabalho (fechar a conexão,
+        marcar uma flag) implementa aqui."""
         return None
+
+    def rodar_em_segundo_plano(self, funcao, *args, avisar: bool = True) -> threading.Thread:
+        """Roda `funcao(*args)` numa thread e vigia o prazo: passou de
+        `tempo_limite_segundos`, chama `cancelar()` e avisa o usuário (só no
+        log com `avisar=False`, para trabalho que o usuário não pediu). É o
+        jeito certo de um provider fazer rede ou IO a partir de `executar`
+        ou `listar_subitens` sem travar o popup."""
+        def _rodar():
+            try:
+                funcao(*args)
+            except Exception:
+                registro.exception("Plugin '%s': trabalho em segundo plano falhou", self.id)
+
+        thread = threading.Thread(target=_rodar, daemon=True, name=f"plugin-{self.id}")
+        thread.start()
+
+        def _vigiar():
+            thread.join(float(self.tempo_limite_segundos))
+            if thread.is_alive():
+                mensagem = f"{self.rotulo_categoria}: sem resposta em {self.tempo_limite_segundos:g} s."
+                if avisar:
+                    from iris.core.avisos import avisar_usuario
+                    avisar_usuario(mensagem)
+                else:
+                    registro.warning(mensagem)
+                try:
+                    self.cancelar()
+                except Exception:
+                    registro.exception("Plugin '%s': cancelar() falhou", self.id)
+
+        threading.Thread(target=_vigiar, daemon=True, name=f"prazo-{self.id}").start()
+        return thread
+
+    def itens_contextuais(self) -> list:
+        """Itens que o provider quer mostrar AGORA no anel de favoritos, fora
+        da categoria dele (ex.: "⏳ 2 downloads" enquanto houver download).
+        Some quando a lista volta vazia. Clique num deles chama `executar`
+        com o rótulo, pelo mesmo portão de confirmação. Roda fora da thread
+        da interface, junto da checagem de disponibilidade, então pode
+        consultar o serviço, dentro de `tempo_limite_segundos`."""
+        return []
 
     @abstractmethod
     def esta_disponivel(self) -> bool:

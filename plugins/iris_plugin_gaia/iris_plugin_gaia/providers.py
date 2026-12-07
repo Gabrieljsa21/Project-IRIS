@@ -6,7 +6,6 @@ mudou pra `iris_plugin_moirai` em 2026-08-24 (ver o README.md dele)."""
 import json
 import os
 import socket
-import threading
 import urllib.parse
 import urllib.request
 
@@ -87,7 +86,7 @@ class AvatarOverlayProvider(ActionProvider):
                 urllib.request.urlopen(urllib.request.Request(URL_BASE_OVERLAY + rota, method="POST"), timeout=2)
             except Exception:
                 avisar_usuario("O overlay da GAIA não respondeu.")
-        threading.Thread(target=_chamar, daemon=True).start()
+        self.rodar_em_segundo_plano(_chamar)
 
 
 class AnimacoesVTSProvider(ActionProvider):
@@ -105,6 +104,9 @@ class AnimacoesVTSProvider(ActionProvider):
 
     def capacidades(self):
         return {"rede", "controlar_janela"}
+
+    def confirmacao_para(self, item):
+        return None  # só comandos reversíveis
 
     def __init__(self):
         self._rotulo_para_arquivo = {}
@@ -137,7 +139,7 @@ class AnimacoesVTSProvider(ActionProvider):
                 urllib.request.urlopen(urllib.request.Request(URL_BASE_OVERLAY + rota, method="POST"), timeout=2)
             except Exception:
                 avisar_usuario("Expressão não ativada: o overlay da GAIA não respondeu.")
-        threading.Thread(target=_chamar, daemon=True).start()
+        self.rodar_em_segundo_plano(_chamar)
 
 
 class FuncoesGaiaProvider(ActionProvider):
@@ -153,6 +155,9 @@ class FuncoesGaiaProvider(ActionProvider):
 
     def capacidades(self):
         return {"rede", "controlar_janela"}
+
+    def confirmacao_para(self, item):
+        return None  # só comandos reversíveis
 
     def esta_disponivel(self):
         return _porta_responde(URL_BASE_BRIDGE)
@@ -175,7 +180,7 @@ class FuncoesGaiaProvider(ActionProvider):
                 urllib.request.urlopen(req, timeout=2)
             except Exception:
                 avisar_usuario("Função não aberta: a GAIA não respondeu.")
-        threading.Thread(target=_chamar, daemon=True).start()
+        self.rodar_em_segundo_plano(_chamar)
 
 # 🔥 `AnimeTrackerProvider` mudou pra `iris_plugin_moirai` em 2026-08-24 - o
 # Assistente de Animes deixou de ser hospedado pela GAIA (processo próprio,

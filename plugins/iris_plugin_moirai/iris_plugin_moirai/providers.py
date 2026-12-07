@@ -22,7 +22,6 @@ síncrona ali travaria o popup até a rede responder)."""
 import json
 import os
 import socket
-import threading
 import urllib.parse
 import urllib.request
 
@@ -129,7 +128,7 @@ class AnimeTrackerProvider(ActionProvider):
             if caminho_cache:
                 self._icones_por_subitem[item] = caminho_cache
             elif chave and capa_url:
-                threading.Thread(target=self._baixar_capa_em_fundo, args=(item, chave, capa_url), daemon=True).start()
+                self.rodar_em_segundo_plano(self._baixar_capa_em_fundo, item, chave, capa_url, avisar=False)
         return itens
 
     def _baixar_capa_em_fundo(self, item, chave, capa_url):
@@ -152,7 +151,7 @@ class AnimeTrackerProvider(ActionProvider):
                         avisar_usuario("A pasta de downloads do MOIRAI não existe.")
                 except Exception:
                     avisar_usuario("Pasta não aberta: o MOIRAI não respondeu.")
-            threading.Thread(target=_abrir_pasta, daemon=True).start()
+            self.rodar_em_segundo_plano(_abrir_pasta)
             return
 
         if item == _ITEM_ACAO_ADICIONAR_ANIME:
@@ -187,7 +186,7 @@ class AnimeTrackerProvider(ActionProvider):
                         ), timeout=30)
                 except Exception:
                     avisar_usuario("Anime não adicionado: o MOIRAI não respondeu.")
-            threading.Thread(target=_adicionar, daemon=True).start()
+            self.rodar_em_segundo_plano(_adicionar)
             return
 
         titulo = item[len("🎬 "):] if item.startswith("🎬 ") else item
@@ -198,4 +197,4 @@ class AnimeTrackerProvider(ActionProvider):
                 urllib.request.urlopen(urllib.request.Request(URL_BASE_MOIRAI + rota, method="POST"), timeout=2)
             except Exception:
                 avisar_usuario("Episódio não aberto: o MOIRAI não respondeu.")
-        threading.Thread(target=_assistir, daemon=True).start()
+        self.rodar_em_segundo_plano(_assistir)
