@@ -27,7 +27,7 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 from iris import registro as log_arquivo
-from iris.core import armazenamento, avisos, canal
+from iris.core import avisos, caminhos, canal
 from iris.core.atalho import ATALHO_PADRAO, descrever_atalho
 from iris.core.avisos import registro
 from iris.ui.qt_widgets import aplicar_estilo_global
@@ -144,7 +144,7 @@ class IrisApp(QObject):
             avisos.definir_notificador(avisos.enviar_para_gaia)
 
     def montar_bandeja(self, app):
-        caminho_icone = os.path.join(armazenamento.RAIZ_PROJETO, "assets", "icones", "menu_radial_botao.png")
+        caminho_icone = os.path.join(caminhos.RAIZ_PROJETO, "assets", "icones", "menu_radial_botao.png")
         icone = QIcon(caminho_icone) if os.path.exists(caminho_icone) else app.style().standardIcon(app.style().SP_ComputerIcon)
 
         self.tray_icon = QSystemTrayIcon(icone)

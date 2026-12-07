@@ -296,8 +296,9 @@ Esta seção vale sobre o que as seções anteriores dizem de `keyboard`,
 `_PLUGINS_OPCIONAIS`, `garantir_categoria_projetos_padrao` e
 `PROJETOS_PADRAO` (mantidas como histórico).
 
-**Persistência (`iris/core/armazenamento.py`).** Três regras: caminhos
-ancorados na raiz do repositório; gravação atômica (temporário +
+**Persistência (`iris/core/armazenamento.py`, `iris/core/caminhos.py`).**
+Três regras: caminhos ancorados na raiz do repositório (`caminhos.py`);
+gravação atômica (temporário +
 `os.replace`), com `.bak` da versão anterior nos arquivos que o usuário
 edita; e leitura que distingue arquivo AUSENTE de arquivo ILEGÍVEL. Só o
 ausente gera o padrão em silêncio. O ilegível é renomeado pra
@@ -305,6 +306,13 @@ ausente gera o padrão em silêncio. O ilegível é renomeado pra
 `except Exception: pass` antigo transformava um JSON truncado em "primeira
 execução" e gravava o padrão por cima. `apps_escaneados.json` é a exceção
 (reconstruível: ilegível vira vazio).
+
+Desde a 0.7.0 o `armazenamento.py` é a cópia do componente `json-atomico` da
+GAIA (`Project-GAIA/docs/COMPONENTES.md`) e não se edita aqui. O dado do
+usuário usa `ler_json_estrito` (o IRIS decide e avisa), o escaneamento usa o
+`ler_json` tolerante. Os caminhos saíram para `caminhos.py` para a cópia
+ficar idêntica à fonte. O `iris/registro.py` também é cópia marcada
+(componente `log`).
 
 **Cache validado pelo disco (`radial_menu._carregar`).** A regra "sem cache"
 de 2026-09-06 existia pra edição feita por fora não se perder. Ela continua
@@ -360,7 +368,7 @@ Qt (`IrisApp.comando_recebido`). Texto puro, sem HTTP: o único cliente é a
 GAIA na mesma máquina e o protocolo cabe numa linha. Só 127.0.0.1.
 
 **Sem ícone (`IRIS_SEM_ICONE_BANDEJA=1`).** Quem liga o IRIS decide: a GAIA
-marca a variável e controla o IRIS pelo menu da bandeja dela (Sentinelas);
+marca a variável e controla o IRIS pela linha IRIS da janela da bandeja dela;
 o `.vbs` do IRIS não marca e o ícone aparece. Sem ícone,
 `QSystemTrayIcon.showMessage` não tem onde mostrar o balão, então os avisos
 vão para a Caixa de Avisos da GAIA (0.6.0): `avisos.enviar_para_gaia` faz

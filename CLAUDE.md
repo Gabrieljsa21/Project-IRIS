@@ -6,11 +6,12 @@ Menu radial para Windows (PySide6), aberto por atalho global, que lança program
 
 - A porta `8767` é a trava de instância única e também o canal de comandos (`iris/core/canal.py`). Comando novo entra na tupla `COMANDOS` e a GAIA que o usa sobe junto, com os dois processos reiniciados juntos.
 - Com `IRIS_SEM_ICONE_BANDEJA=1` (marcado pela GAIA ao ligar o IRIS) o ícone da bandeja não aparece e os avisos vão para a Caixa de Avisos da GAIA (`avisos.enviar_para_gaia`, `POST /iris/aviso` na porta 8766). Ligado pelo `.vbs` do IRIS, o ícone continua. Todo aviso ao usuário passa por `avisar_usuario` (`iris/core/avisos.py`), nunca por `print`: o processo roda em `pythonw`.
-- Dados do usuário ficam em `data/` (`menu_radial_config.json`, `apps_manuais.json`), fora do git. Ler e gravar por `iris/core/armazenamento.py`: a gravação é atômica, com `.bak`, e arquivo ilegível vira `.corrompido-<data>` em vez de ser sobrescrito. Nunca gravar o JSON direto.
+- Dados do usuário ficam em `data/` (`menu_radial_config.json`, `apps_manuais.json`), fora do git. Ler e gravar por `iris/core/armazenamento.py` (cópia do componente `json-atomico`; caminhos em `iris/core/caminhos.py`): a gravação é atômica, com `.bak`, e arquivo ilegível vira `.corrompido-<data>` em vez de ser sobrescrito. Nunca gravar o JSON direto.
 - Item removido pelo usuário da categoria Projects não volta: a lista `projetos_conhecidos` da configuração guarda o que já foi oferecido.
 - Plugins são descobertos pelo grupo de entry points `iris.plugins`. Provider com capacidade sensível declara `confirmacao_para`: o framework não obriga isso, a revisão é manual (ver `docs/TODO.md`).
+- `iris/registro.py` e `iris/core/armazenamento.py` são cópias marcadas de `Project-GAIA/componentes/`: mudança vai na fonte e chega aqui por `python ../Project-GAIA/scripts/componentes.py --aplicar --repo <worktree>`.
 - `iris/ui/qt_widgets.py` é cópia vendorizada dos widgets da GAIA, sem pacote compartilhado entre repositórios.
-- Log em `%LOCALAPPDATA%\Ecossistema\IRIS\Logs\AAAA-MM-DD.log`, 30 dias (`iris/registro.py`, cópia do modelo da CLIO; só `iris/main.py` chama `configurar`). Módulo novo usa `logging.getLogger(__name__)` ou o `registro` de `iris/core/avisos.py`. Antes de perguntar ao usuário o que aconteceu, ler o log.
+- Log em `%LOCALAPPDATA%\Ecossistema\IRIS\Logs\AAAA-MM-DD.log`, 30 dias (`iris/registro.py`, cópia do componente `log`; só `iris/main.py` chama `configurar`). Módulo novo usa `logging.getLogger(__name__)` ou o `registro` de `iris/core/avisos.py`. Antes de perguntar ao usuário o que aconteceu, ler o log.
 - Testes: `python -m pytest` no venv do projeto (pasta `testes/`, arquivos `testar_*.py`, sem Qt). Rodar da raiz do repositório.
 
 ## Ao subir para o git

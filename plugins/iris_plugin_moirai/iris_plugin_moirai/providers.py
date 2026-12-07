@@ -28,6 +28,7 @@ import urllib.request
 
 from PySide6.QtGui import QGuiApplication
 
+from iris.core.avisos import avisar_usuario
 from iris.plugins.base import ActionProvider
 
 URL_BASE_MOIRAI = os.environ.get("IRIS_MOIRAI_URL", "http://127.0.0.1:8768")
@@ -148,16 +149,16 @@ class AnimeTrackerProvider(ActionProvider):
                     if caminho and os.path.isdir(caminho):
                         os.startfile(caminho)
                     else:
-                        print(" [SISTEMA] IRIS (plugin MOIRAI): a pasta de downloads configurada não existe.")
+                        avisar_usuario("A pasta de downloads do MOIRAI não existe.")
                 except Exception:
-                    print(" [SISTEMA] IRIS (plugin MOIRAI): não consegui abrir a pasta - confira se o MOIRAI está rodando.")
+                    avisar_usuario("Pasta não aberta: o MOIRAI não respondeu.")
             threading.Thread(target=_abrir_pasta, daemon=True).start()
             return
 
         if item == _ITEM_ACAO_ADICIONAR_ANIME:
             link = QGuiApplication.clipboard().text().strip()
             if not link.lower().startswith(("http://", "https://")):
-                print(" [SISTEMA] IRIS (plugin MOIRAI): copie o link da página do anime antes de usar 'Adicionar Anime'.")
+                avisar_usuario("Copie o link do anime antes de usar Adicionar Anime.")
                 return
 
             def _adicionar():
@@ -185,7 +186,7 @@ class AnimeTrackerProvider(ActionProvider):
                             headers={"Content-Type": "application/json"},
                         ), timeout=30)
                 except Exception:
-                    print(" [SISTEMA] IRIS (plugin MOIRAI): não consegui adicionar o anime - confira se o MOIRAI está rodando.")
+                    avisar_usuario("Anime não adicionado: o MOIRAI não respondeu.")
             threading.Thread(target=_adicionar, daemon=True).start()
             return
 
@@ -196,5 +197,5 @@ class AnimeTrackerProvider(ActionProvider):
                 rota = "/anime/assistir/" + urllib.parse.quote(titulo, safe="")
                 urllib.request.urlopen(urllib.request.Request(URL_BASE_MOIRAI + rota, method="POST"), timeout=2)
             except Exception:
-                print(" [SISTEMA] IRIS (plugin MOIRAI): não consegui abrir o episódio - confira se o MOIRAI está rodando.")
+                avisar_usuario("Episódio não aberto: o MOIRAI não respondeu.")
         threading.Thread(target=_assistir, daemon=True).start()

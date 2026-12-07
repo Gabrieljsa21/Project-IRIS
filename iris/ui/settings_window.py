@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QVBoxLayout, QWidget
 
 import iris.core.app_launcher as app_launcher_mod
 import iris.core.radial_menu as radial_menu
-from iris.core import armazenamento
+from iris.core import caminhos
 from iris.core.atalho import descrever_atalho
 from iris.plugins import registry as plugin_registry
 from iris.ui.qt_widgets import (
@@ -841,7 +841,7 @@ class JanelaConfiguracoes(ModalBase):
         if icones and not os.path.isdir(icones):
             avisar(self, "Pasta inválida", "A pasta de ícones não existe neste PC.")
             return
-        padrao = os.path.dirname(armazenamento.RAIZ_PROJETO)
+        padrao = os.path.dirname(caminhos.RAIZ_PROJETO)
         radial_menu.salvar_pasta_projetos("" if os.path.normcase(pasta) == os.path.normcase(padrao) else pasta)
         radial_menu.salvar_pasta_icones_projetos(icones)
         adicionados = radial_menu.sincronizar_categoria_projetos()

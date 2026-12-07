@@ -44,18 +44,18 @@ import copy
 import glob
 import shutil
 
-from iris.core import armazenamento
+from iris.core import armazenamento, caminhos
 from iris.core.atalho import ATALHO_PADRAO
 from iris.core.avisos import avisar_usuario, registro
 
-ARQUIVO_DADOS = armazenamento.caminho_dados("menu_radial_config.json")
+ARQUIVO_DADOS = caminhos.caminho_dados("menu_radial_config.json")
 
 # Pasta de destino das artes customizadas de ícone - a imagem escolhida na
 # tela de Configurações é SEMPRE copiada pra cá, nunca referenciada direto de
 # onde o usuário guardou o arquivo original, pra não quebrar se aquela pasta
 # for movida/apagada depois.
 # No JSON fica o caminho RELATIVO à raiz do projeto (portável entre máquinas);
-# `armazenamento.resolver_caminho` devolve o absoluto na hora de abrir.
+# `caminhos.resolver_caminho` devolve o absoluto na hora de abrir.
 PASTA_ICONES_CUSTOMIZADOS = "assets/icones_customizados"
 EXTENSOES_ICONE_VALIDAS = (".png", ".jpg", ".jpeg", ".ico", ".bmp", ".webp")
 
@@ -206,13 +206,13 @@ def _ler_do_disco():
     `.bak`; o arquivo ruim é renomeado pra `.corrompido-<data>` e o usuário é
     avisado. Só um arquivo AUSENTE gera a estrutura padrão em silêncio."""
     try:
-        dados = armazenamento.ler_json(ARQUIVO_DADOS)
+        dados = armazenamento.ler_json_estrito(ARQUIVO_DADOS)
     except armazenamento.ArquivoIlegivel as erro:
         registro.error("Configuração ilegível: %s", erro)
-        guardado = armazenamento.separar_arquivo_ilegivel(ARQUIVO_DADOS)
+        guardado = armazenamento.separar_ilegivel(ARQUIVO_DADOS)
         nome_guardado = os.path.basename(guardado or ARQUIVO_DADOS)
         try:
-            dados = armazenamento.ler_json(ARQUIVO_DADOS + ".bak")
+            dados = armazenamento.ler_json_estrito(ARQUIVO_DADOS + ".bak")
         except armazenamento.ArquivoIlegivel:
             dados = None
         if isinstance(dados, dict):
@@ -253,7 +253,7 @@ def _carregar():
 
 def _salvar(dados):
     global _cache_dados, _cache_assinatura
-    armazenamento.gravar_json_atomico(ARQUIVO_DADOS, dados, manter_backup=True)
+    armazenamento.gravar_json(ARQUIVO_DADOS, dados)
     _cache_dados = dados
     _cache_assinatura = _assinatura_arquivo()
 
@@ -523,11 +523,11 @@ def definir_icone_customizado_arquivo(item_real, caminho_origem):
     como ícone customizado do item. Copiar em vez de referenciar o arquivo
     original evita que o menu perca o ícone se o usuário mover/apagar a pasta
     de onde a imagem veio. Retorna o caminho relativo salvo."""
-    os.makedirs(armazenamento.resolver_caminho(PASTA_ICONES_CUSTOMIZADOS), exist_ok=True)
+    os.makedirs(caminhos.resolver_caminho(PASTA_ICONES_CUSTOMIZADOS), exist_ok=True)
     _, ext = os.path.splitext(caminho_origem)
     nome_arquivo = re.sub(r"[^a-z0-9]+", "_", item_real.strip().lower()).strip("_") + ext.lower()
     caminho_destino = f"{PASTA_ICONES_CUSTOMIZADOS}/{nome_arquivo}"
-    destino_absoluto = armazenamento.resolver_caminho(caminho_destino)
+    destino_absoluto = caminhos.resolver_caminho(caminho_destino)
     if os.path.abspath(caminho_origem) != os.path.abspath(destino_absoluto):
         shutil.copyfile(caminho_origem, destino_absoluto)
     definir_icone_customizado(item_real, caminho_destino)
@@ -623,7 +623,7 @@ def adicionar_pasta(nome_exibido, caminho):
 def obter_pasta_projetos():
     """Pasta onde ficam os projetos do ecossistema. Sem nada configurado, é a
     pasta que contém este repositório (os projetos irmãos ficam lado a lado)."""
-    return _carregar().get("pasta_projetos") or os.path.dirname(armazenamento.RAIZ_PROJETO)
+    return _carregar().get("pasta_projetos") or os.path.dirname(caminhos.RAIZ_PROJETO)
 
 
 def salvar_pasta_projetos(caminho):
@@ -706,7 +706,7 @@ def descobrir_projetos(pasta_projetos=None, pasta_icones=None):
         nome = _nome_projeto(entrada)
         if not nome or not os.path.isdir(caminho):
             continue
-        proprio_iris = os.path.normcase(os.path.abspath(caminho)) == os.path.normcase(armazenamento.RAIZ_PROJETO)
+        proprio_iris = os.path.normcase(os.path.abspath(caminho)) == os.path.normcase(caminhos.RAIZ_PROJETO)
         projetos.append({
             "nome": nome,
             "pasta": caminho,

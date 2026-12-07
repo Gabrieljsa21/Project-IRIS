@@ -12,20 +12,20 @@ import subprocess
 
 import psutil
 
-from iris.core import armazenamento
+from iris.core import armazenamento, caminhos
 from iris.core.avisos import registro
 
 # Apps manuais - registro PRÓPRIO, separado do escaneamento automático
 # (apps_scanner.py) de propósito: um app manual nunca deve ser removido só
 # porque um reescaneamento não o encontrou nesse ciclo (ele não é
 # "descoberto", foi apontado explicitamente pelo usuário).
-ARQUIVO_APPS_MANUAIS = armazenamento.caminho_dados("apps_manuais.json")
+ARQUIVO_APPS_MANUAIS = caminhos.caminho_dados("apps_manuais.json")
 
 
 def _carregar_apps_manuais():
     """Arquivo ilegível levanta `ArquivoIlegivel` em vez de virar {} - tratar
     como vazio faria a próxima gravação apagar todos os apps manuais."""
-    dados = armazenamento.ler_json(ARQUIVO_APPS_MANUAIS)
+    dados = armazenamento.ler_json_estrito(ARQUIVO_APPS_MANUAIS)
     return dados if isinstance(dados, dict) else {}
 
 
@@ -38,7 +38,7 @@ def _carregar_apps_manuais_tolerante():
 
 
 def _salvar_apps_manuais(dados):
-    armazenamento.gravar_json_atomico(ARQUIVO_APPS_MANUAIS, dados, manter_backup=True)
+    armazenamento.gravar_json(ARQUIVO_APPS_MANUAIS, dados)
 
 
 def adicionar_app_manual(nome, caminho):

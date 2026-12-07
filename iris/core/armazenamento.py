@@ -1,87 +1,144 @@
-# -*- coding: utf-8 -*-
-"""Caminhos e leitura/gravação de JSON compartilhados pelo core.
+# componente: json-atomico v1 (fonte: Project-GAIA/componentes/armazenamento.py; atualizar com scripts/componentes.py)
+"""Leitura e gravação de JSON sem risco de arquivo pela metade nem de perder dados.
 
-- Caminhos ancorados na RAIZ do repositório (não no diretório de onde o
-  processo foi iniciado): rodar `iris` de outra pasta usa os mesmos dados.
-- Gravação atômica (arquivo temporário + `os.replace`): uma queda no meio da
-  escrita nunca deixa o JSON pela metade.
-- Leitura que distingue "não existe" de "existe e está ilegível": quem chama
-  decide o que fazer com um arquivo corrompido, em vez de tratar como vazio e
-  gravar o padrão por cima."""
+- `gravar_json` escreve num temporário na mesma pasta, confere que ele é um
+  JSON válido e troca pelo definitivo com `os.replace` (atômico no mesmo
+  disco): fechar o programa ou cair a energia no meio deixa o arquivo antigo
+  inteiro. A versão anterior vira `.bak`, mas só se ainda for JSON válido,
+  para nunca trocar o último backup bom por um arquivo estragado.
+- `ler_json` é tolerante: arquivo ausente devolve o padrão; arquivo ilegível
+  vai para `<nome>.corrompido-<data>` (nada se apaga) e volta do `.bak`, ou
+  devolve o padrão se não houver backup bom.
+- `ler_json_estrito` é para dado que não se pode recriar: devolve None se o
+  arquivo não existe e levanta `ArquivoIlegivel` se existe e está estragado,
+  e quem chama decide.
 
+Componente do ecossistema (`Project-GAIA/docs/COMPONENTES.md`): cada projeto
+leva uma cópia idêntica, sem pacote compartilhado. Mudança se faz na fonte e
+se espalha com `scripts/componentes.py`.
+"""
+
+import copy
 import json
+import logging
 import os
 import shutil
+import tempfile
 import time
+from datetime import datetime
 
-RAIZ_PROJETO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-PASTA_DADOS = os.path.join(RAIZ_PROJETO, "data")
+TENTATIVAS_TROCA = 5   # no Windows o os.replace falha se outro processo (antivírus, leitor) estiver com o destino aberto
+
+log = logging.getLogger(__name__)
 
 
 class ArquivoIlegivel(Exception):
     """O arquivo existe, mas não pôde ser lido como JSON."""
 
 
-def caminho_dados(nome_arquivo):
-    return os.path.join(PASTA_DADOS, nome_arquivo)
+def _carregar(caminho):
+    with open(caminho, "r", encoding="utf-8") as arquivo:
+        return json.load(arquivo)
 
 
-def resolver_caminho(caminho):
-    """Caminho relativo (formato salvo nos JSONs, ex.: `assets/icones_
-    customizados/x.png`) vira absoluto a partir da raiz do projeto; absoluto
-    passa direto."""
-    if not caminho or os.path.isabs(caminho):
-        return caminho
-    return os.path.join(RAIZ_PROJETO, caminho)
-
-
-def ler_json(caminho):
-    """Devolve o conteúdo, ou None se o arquivo não existir. Levanta
-    `ArquivoIlegivel` se existir e não for um JSON válido."""
+def _valido(caminho) -> bool:
     try:
-        with open(caminho, "r", encoding="utf-8") as f:
-            return json.load(f)
+        _carregar(caminho)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def _trocar(origem, destino) -> None:
+    for tentativa in range(TENTATIVAS_TROCA):
+        try:
+            os.replace(origem, destino)
+            return
+        except PermissionError:
+            if tentativa == TENTATIVAS_TROCA - 1:
+                raise
+            time.sleep(0.05 * (tentativa + 1))
+
+
+def gravar_texto(caminho, texto: str, *, backup: bool = False, validar=None) -> None:
+    """Grava `texto` em `caminho` de uma vez. `validar(temporario)` pode
+    levantar exceção para desistir antes da troca (o destino fica intacto)."""
+    caminho = os.fspath(caminho)
+    pasta = os.path.dirname(os.path.abspath(caminho))
+    os.makedirs(pasta, exist_ok=True)
+    temporario = None
+    try:
+        # Nome único por gravação: duas threads ou dois processos nunca escrevem no mesmo temporário.
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=pasta, prefix=f".{os.path.basename(caminho)}.",
+                                         suffix=".tmp", delete=False) as arquivo:
+            temporario = arquivo.name
+            arquivo.write(texto)
+            arquivo.flush()
+            os.fsync(arquivo.fileno())
+        if validar:
+            validar(temporario)
+        if backup and os.path.exists(caminho) and (validar is None or _valido(caminho)):
+            try:
+                shutil.copy2(caminho, caminho + ".bak")
+            except OSError:
+                pass
+        _trocar(temporario, caminho)
+        temporario = None
+    finally:
+        if temporario and os.path.exists(temporario):
+            try:
+                os.remove(temporario)
+            except OSError:
+                pass
+
+
+def gravar_json(caminho, dados, indent: int | None = 2, *, backup: bool = True) -> None:
+    """Grava `dados` como JSON (UTF-8, acentos como estão), com `.bak` da versão anterior válida."""
+    texto = json.dumps(dados, ensure_ascii=False, indent=indent) + "\n"
+    gravar_texto(caminho, texto, backup=backup, validar=_carregar)
+
+
+def separar_ilegivel(caminho) -> str | None:
+    """Renomeia o arquivo estragado para `<caminho>.corrompido-<data>` em vez de
+    apagar ou sobrescrever. Devolve o novo caminho, ou None."""
+    caminho = os.fspath(caminho)
+    destino = f"{caminho}.corrompido-{datetime.now().strftime('%Y%m%d-%H%M%S-%f')}"
+    try:
+        _trocar(caminho, destino)
+        return destino
+    except OSError:
+        return None
+
+
+def ler_json_estrito(caminho):
+    """Conteúdo do arquivo; None se não existe; `ArquivoIlegivel` se existe e está estragado."""
+    caminho = os.fspath(caminho)
+    try:
+        return _carregar(caminho)
     except FileNotFoundError:
         return None
     except (OSError, ValueError) as erro:
         raise ArquivoIlegivel(f"{caminho}: {erro}") from erro
 
 
-def ler_json_ou(caminho, padrao):
-    """Para arquivos reconstruíveis (ex.: resultado de escaneamento):
-    ausente ou ilegível devolve `padrao`."""
+def ler_json(caminho, padrao=None):
+    """Conteúdo do arquivo, recuperado do `.bak` se estiver estragado, ou uma
+    cópia de `padrao` (nunca o mesmo objeto, para quem chama poder alterar)."""
+    caminho = os.fspath(caminho)
     try:
-        dados = ler_json(caminho)
-    except ArquivoIlegivel:
-        return padrao
-    return padrao if dados is None else dados
-
-
-def gravar_json_atomico(caminho, dados, manter_backup=False):
-    """Grava em `<caminho>.tmp` e troca pelo definitivo numa operação só.
-    Com `manter_backup`, a versão anterior fica em `<caminho>.bak`."""
-    pasta = os.path.dirname(caminho)
-    if pasta:
-        os.makedirs(pasta, exist_ok=True)
-    temporario = caminho + ".tmp"
-    with open(temporario, "w", encoding="utf-8") as f:
-        json.dump(dados, f, ensure_ascii=False, indent=2)
-        f.flush()
-        os.fsync(f.fileno())
-    if manter_backup and os.path.exists(caminho):
+        dados = ler_json_estrito(caminho)
+    except ArquivoIlegivel as erro:
+        log.warning("JSON ilegível, tentando o .bak: %s", erro)
+        separado = separar_ilegivel(caminho)
         try:
-            shutil.copyfile(caminho, caminho + ".bak")
+            recuperado = _carregar(caminho + ".bak")
+        except (OSError, ValueError):
+            log.warning("Sem .bak bom para %s; arquivo estragado guardado em %s", caminho, separado)
+            return copy.deepcopy(padrao)
+        try:
+            gravar_json(caminho, recuperado, backup=False)
         except OSError:
             pass
-    os.replace(temporario, caminho)
-
-
-def separar_arquivo_ilegivel(caminho):
-    """Renomeia um arquivo corrompido para `<caminho>.corrompido-<data>` em
-    vez de apagar ou sobrescrever. Devolve o novo caminho (ou None)."""
-    destino = f"{caminho}.corrompido-{time.strftime('%Y%m%d-%H%M%S')}"
-    try:
-        os.replace(caminho, destino)
-        return destino
-    except OSError:
-        return None
+        log.warning("%s restaurado do .bak", caminho)
+        return recuperado
+    return copy.deepcopy(padrao) if dados is None else dados

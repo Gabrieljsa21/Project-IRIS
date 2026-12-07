@@ -14,9 +14,9 @@ import re
 import glob
 import winreg
 
-from iris.core import armazenamento
+from iris.core import armazenamento, caminhos
 
-ARQUIVO_ESCANEADOS = armazenamento.caminho_dados("apps_escaneados.json")
+ARQUIVO_ESCANEADOS = caminhos.caminho_dados("apps_escaneados.json")
 
 # Filtro best-effort pra atalhos que não são "o programa em si" (desinstalador,
 # licença, site de suporte) - a Steam não tem esse problema (appmanifest só
@@ -194,12 +194,12 @@ def escanear_atalhos_instalados():
 
 def _carregar_json():
     """Resultado de escaneamento é reconstruível: ausente ou ilegível vira {}."""
-    dados = armazenamento.ler_json_ou(ARQUIVO_ESCANEADOS, {})
+    dados = armazenamento.ler_json(ARQUIVO_ESCANEADOS, {})
     return dados if isinstance(dados, dict) else {}
 
 
 def _salvar_json(dados):
-    armazenamento.gravar_json_atomico(ARQUIVO_ESCANEADOS, dados)
+    armazenamento.gravar_json(ARQUIVO_ESCANEADOS, dados, backup=False)
 
 
 def escanear_tudo():

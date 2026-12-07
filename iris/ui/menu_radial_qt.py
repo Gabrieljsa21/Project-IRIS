@@ -32,7 +32,7 @@ from PySide6.QtWidgets import QWidget, QGraphicsBlurEffect, QGraphicsScene, QGra
 import iris.core.radial_menu as radial_menu
 import iris.core.app_launcher as app_launcher_mod
 import iris.core.hardware_monitor as hardware_monitor
-from iris.core import armazenamento
+from iris.core import caminhos
 from iris.core.avisos import avisar_usuario, registro
 from iris.plugins import registry as plugin_registry
 from iris.ui.geometria_radial import (
@@ -162,7 +162,7 @@ def _carregar_pixmap_icone(caminho):
     if not caminho:
         return None
     if caminho not in _CACHE_PIXMAPS_ICONE:
-        pixmap = QPixmap(armazenamento.resolver_caminho(caminho))
+        pixmap = QPixmap(caminhos.resolver_caminho(caminho))
         if pixmap.isNull():
             _CACHE_PIXMAPS_ICONE[caminho] = None
         else:

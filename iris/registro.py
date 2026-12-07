@@ -1,3 +1,4 @@
+# componente: log v1 (fonte: Project-GAIA/componentes/registro.py; atualizar com scripts/componentes.py)
 """Log no padrão do ecossistema (CLAUDE.md global, seção "Logs"; 2026-11-14).
 
 `%LOCALAPPDATA%\\Ecossistema\\<PROJETO>\\Logs\\AAAA-MM-DD.log`, fora do
@@ -6,8 +7,10 @@ repositório, um arquivo por dia e 30 dias guardados. Os módulos usam
 Com `pythonw` não há console: `print`, stderr e exceções não tratadas
 também vão para o log.
 
-Modelo de referência: copiar este arquivo como está em cada projeto
-(trocando só o nome passado a `configurar`), sem pacote compartilhado.
+Componente do ecossistema (`Project-GAIA/docs/COMPONENTES.md`): cada projeto
+leva uma cópia idêntica, sem pacote compartilhado; só o nome passado a
+`configurar` muda, no ponto de entrada. Mudança se faz na fonte e se espalha
+com `scripts/componentes.py`.
 """
 
 import datetime
@@ -125,7 +128,9 @@ def configurar(projeto: str, nivel: int = logging.INFO) -> Path:
     # parece ter um terminal (isatty verdadeiro), mas escrever nele dá
     # "Função incorreta". Falha de escrita do log também não vira traceback.
     logging.raiseExceptions = False
-    logging.getLogger("httpx").setLevel(logging.WARNING)   # uma linha por requisição enche o log
+    # Uma linha por requisição enche o log; o httpx2 é o cliente do pacote `mcp` (HERMES).
+    for ruidoso in ("httpx", "httpx2"):
+        logging.getLogger(ruidoso).setLevel(logging.WARNING)
     sys.stdout = _SaidaParaLog("print", logging.INFO)
     sys.stderr = _SaidaParaLog("stderr", logging.WARNING)
     sys.excepthook = lambda tipo, valor, rastro: logging.getLogger("erro").critical(
