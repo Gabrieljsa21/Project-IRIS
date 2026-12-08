@@ -1,4 +1,4 @@
-# componente: log v1 (fonte: Project-GAIA/componentes/registro.py; atualizar com scripts/componentes.py)
+# componente: log v2 (fonte: Project-GAIA/componentes/registro.py; atualizar com scripts/componentes.py)
 """Log no padrão do ecossistema (CLAUDE.md global, seção "Logs"; 2026-11-14).
 
 `%LOCALAPPDATA%\\Ecossistema\\<PROJETO>\\Logs\\AAAA-MM-DD.log`, fora do
@@ -16,6 +16,7 @@ com `scripts/componentes.py`.
 import datetime
 import logging
 import os
+import re
 import sys
 import threading
 from pathlib import Path
@@ -52,6 +53,23 @@ class ArquivoDoDia(logging.Handler):
             self.handleError(registro)
 
 
+_MARCAS_ERRO = re.compile(r"❌|^\s*Traceback \(most recent call last\)")
+_MARCAS_AVISO = re.compile(r"⚠|\b(erro|falh\w*|indispon[ií]vel|n[aã]o consegui)\b", re.IGNORECASE)
+
+
+def nivel_da_linha(linha: str, padrao: int) -> int:
+    """Nível de uma linha vinda do `print` ou do stderr (v2, 2026-12-07).
+
+    Sem isso, todo `print` virava INFO, e o filtro de ERROR e WARNING do log
+    não achava nada: na GAIA, um dia com erros de agenda e cota de voz
+    esgotada teve 1.250 linhas INFO e um WARNING. Só sobe o nível, nunca desce."""
+    if _MARCAS_ERRO.search(linha):
+        return max(padrao, logging.ERROR)
+    if _MARCAS_AVISO.search(linha):
+        return max(padrao, logging.WARNING)
+    return padrao
+
+
 class _SaidaParaLog:
     """`sys.stdout`/`sys.stderr` que viram linhas de log (o `print` não se perde).
 
@@ -76,7 +94,7 @@ class _SaidaParaLog:
         try:
             for linha in linhas:
                 if linha.strip():
-                    self.log.log(self.nivel, linha.rstrip())
+                    self.log.log(nivel_da_linha(linha, self.nivel), linha.rstrip())
         finally:
             self._dentro.ativo = False
 
