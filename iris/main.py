@@ -17,6 +17,7 @@ ser o menu da bandeja da GAIA, que fala com o IRIS pelo canal de comandos
 GAIA (`avisos.enviar_para_gaia`, 0.6.0). Ligado pelo `.vbs` do próprio IRIS,
 o ícone e o balão dele continuam."""
 import importlib
+import logging
 import os
 import sys
 import threading
@@ -95,7 +96,7 @@ class IrisApp(QObject):
         if mostrar_menu_radial_qt() == "sem_favoritos":
             # Atalho sem nada pra mostrar não pode parecer quebrado: leva o
             # usuário direto pra onde ele resolve.
-            avisos.avisar_usuario("Nenhum favorito ativo no menu. Abri as Configurações pra você escolher.")
+            avisos.avisar_usuario("Nenhum favorito ativo no menu. Abri as Configurações pra você escolher.", logging.INFO)
             self.abrir_configuracoes()
 
     def aplicar_atalho(self, texto):
@@ -223,7 +224,7 @@ def main():
     try:
         adicionados = radial_menu.sincronizar_categoria_projetos()
         if adicionados:
-            avisos.avisar_usuario(f"Novo(s) em Projects: {', '.join(adicionados)}.")
+            avisos.avisar_usuario(f"Novo(s) em Projects: {', '.join(adicionados)}.", logging.INFO)
     except Exception:
         registro.exception("Falha ao sincronizar a categoria Projects")
 

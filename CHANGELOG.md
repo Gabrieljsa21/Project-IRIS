@@ -12,6 +12,17 @@ foi documentada retroativamente; o histórico versionado começa em `0.1.0`.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-08
+
+### Corrigido
+
+- **Avisos no nível certo do log:** notícias como "Novo(s) em Projects" e "Nenhum favorito ativo" passam a ser INFO; só falha continua em WARNING (`avisar_usuario(mensagem, nivel)`).
+- **Teste de prazo dos plugins** (`testar_disponibilidade_respeita_o_prazo`) não falha mais com a máquina carregada: o provider rápido ganhou prazo folgado.
+
+### Alterado
+
+- **Componente `log` v2** (`iris/registro.py`): linha de `print` ou stderr com marca de erro sobe para WARNING ou ERROR no log.
+
 ## [0.8.0] - 2026-12-07
 
 ### Removido

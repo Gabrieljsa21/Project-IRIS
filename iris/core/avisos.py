@@ -29,9 +29,13 @@ def definir_notificador(funcao):
     _notificador = funcao
 
 
-def avisar_usuario(mensagem):
-    """Registra e mostra ao usuário. Seguro sem notificador (testes, boot)."""
-    registro.warning(mensagem)
+def avisar_usuario(mensagem, nivel=logging.WARNING):
+    """Registra e mostra ao usuário. Seguro sem notificador (testes, boot).
+
+    `nivel` vale só para o log: falha fica em WARNING (padrão); notícia que
+    não é problema ("Novo(s) em Projects") passa `logging.INFO`, para não
+    poluir o filtro de ERROR e WARNING do log."""
+    registro.log(nivel, mensagem)
     if _notificador is not None:
         try:
             _notificador(mensagem)

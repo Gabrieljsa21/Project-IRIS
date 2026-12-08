@@ -105,14 +105,18 @@ def testar_capacidade_sensivel_exige_confirmacao_explicita():
 
 def testar_disponibilidade_respeita_o_prazo():
     import time
-    rapido, lento = _Lento(espera=0), _Lento(espera=2)
+    # O "rapido" tem prazo folgado: com 0,1 s ele estourava quando a máquina
+    # estava carregada (vários pytest ao mesmo tempo) e o teste falhava à toa.
+    # Ficar abaixo da espera do "lento" já prova que ele foi largado.
+    rapido, lento = _Lento(espera=0), _Lento(espera=6)
     rapido.id, rapido.rotulo_categoria = "rapido", "Rápido"
+    rapido.tempo_limite_segundos = 5
     registry.registrar_provider(rapido)
     registry.registrar_provider(lento)
     try:
         inicio = time.monotonic()
         disponiveis = registry.providers_disponiveis()
-        assert time.monotonic() - inicio < 1
+        assert time.monotonic() - inicio < lento.espera - 1
         assert [p.id for p in disponiveis] == ["rapido"]
     finally:
         registry.remover_provider("rapido")

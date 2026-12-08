@@ -425,3 +425,19 @@ no escaneamento; `ler_json` estrito virou `ler_json_estrito`.
 **Atalho visível.** As Configurações mostram o modo do atalho (nativo ou
 compartilhado), que antes só aparecia no log, por `modo_atalho()` passado
 pelo `IrisApp`.
+
+## 0.8.1 (2026-12-08): nível dos avisos e log v2
+
+**Nível dos avisos.** `avisar_usuario` aceita `nivel` (padrão WARNING), que
+vale só para o log. Notícia que não é problema ("Novo(s) em Projects",
+"Nenhum favorito ativo") passa `logging.INFO`; antes todo aviso caía em
+WARNING e enchia o filtro de ERROR e WARNING do log sem haver erro.
+
+**Log v2.** `iris/registro.py` acompanha o componente `log` v2: linha de
+`print` ou stderr com marca de erro sobe para WARNING ou ERROR em vez de
+ficar em INFO.
+
+**Teste de prazo.** `testar_disponibilidade_respeita_o_prazo` dava ao
+provider rápido o mesmo prazo de 0,1 s do lento e falhava com a máquina
+carregada. O rápido ganhou prazo folgado; o teste segue provando que o lento
+é largado, porque termina antes da espera dele.
