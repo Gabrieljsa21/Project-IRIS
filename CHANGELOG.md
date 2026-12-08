@@ -12,6 +12,12 @@ foi documentada retroativamente; o histórico versionado começa em `0.1.0`.
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-08
+
+### Alterado
+
+- **TODO só com pendências:** saiu a seção de decisões já resolvidas (config split, kill-switch de automação, indicador de downloads), que já estão no `docs/ARQUITETURA.md`.
+
 ## [0.8.1] - 2026-12-08
 
 ### Corrigido
