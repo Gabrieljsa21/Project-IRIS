@@ -63,8 +63,7 @@ EXTENSOES_ICONE_VALIDAS = (".png", ".jpg", ".jpeg", ".ico", ".bmp", ".webp")
 # convivem na MESMA lista de favoritos que os nomes de app (são só strings),
 # mas em vez de lançar um programa, abrem um SUBMENU radial próprio (mesma
 # geometria, itens diferentes, ver iris/ui/menu_radial_qt.py). Categorias
-# GAIA-específicas (Funções da Gaia, Avatar/Overlay, Animações do VTube
-# Studio, Anime Tracker) NÃO entram aqui - são registradas em runtime pelo
+# de plugin (Funções da Gaia, Watchlist) NÃO entram aqui - são registradas em runtime pelo
 # plugin opcional via `iris.plugins.registry`, o core nunca conhece os nomes
 # delas.
 ITEM_PASTAS = "📂 Pastas"

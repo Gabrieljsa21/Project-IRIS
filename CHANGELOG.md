@@ -12,6 +12,12 @@ foi documentada retroativamente; o histórico versionado começa em `0.1.0`.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-09
+
+### Removido
+
+- **Categorias do VTube Studio no plugin da GAIA:** saíram "Avatar (Overlay)" e "Animações do VTube Studio" (`AvatarOverlayProvider`, `AnimacoesVTSProvider`), que falavam com o overlay da GAIA na porta 8765. A GAIA 0.223.0 aposentou o VTube Studio e deixou o LOKI como único avatar. "Funções da Gaia" continua pela porta 8766. O código antigo fica na tag `arquivo-vts`.
+
 ## [0.8.2] - 2026-12-08
 
 ### Alterado

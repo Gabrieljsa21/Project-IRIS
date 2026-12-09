@@ -73,11 +73,11 @@ menu_radial_qt.py` antes de qualquer porte. Cada um virou uma classe
 | # | Ponto original | Categoria no popup | Provider | Estado |
 |---|---|---|---|---|
 | 1 | `_abrir_funcao_gaia` - chamada Python DIRETA em `PainelQt.instancia_atual` (só funciona no MESMO processo) | ⚙️ Funções da Gaia | `FuncoesGaiaProvider` | **Funcional** (2026-08-21) |
-| 2 | `_chamar_overlay`/`_ativar_animacao`/`_reagir` - API HTTP local (porta 8765) + `VTubeStudioClient` (websocket direto) | 🖥️ Avatar (Overlay) / 🎭 Animações do VTube Studio | `AvatarOverlayProvider` / `AnimacoesVTSProvider` | **Funcional** (Animações desde 2026-08-21) |
+| 2 | `_chamar_overlay`/`_ativar_animacao`/`_reagir` - API HTTP local (porta 8765) + `VTubeStudioClient` (websocket direto) | 🖥️ Avatar (Overlay) / 🎭 Animações do VTube Studio | `AvatarOverlayProvider` / `AnimacoesVTSProvider` | **Removido** na 0.9.0, junto com o VTube Studio da GAIA (tag `arquivo-vts`) |
 | 3 | `_adicionar_anime_da_area_de_transferencia`/`_assistir_anime_por_titulo` - `anime_tracker` (scraping + qBittorrent) | 🎬 Anime Tracker | `AnimeTrackerProvider` | **Funcional** (2026-08-21); pasta de downloads restaurada via MOIRAI em 2026-09-07 |
 | 4 | `brain_store.obter_automacao_apps_habilitada`/`obter_anime_pasta_downloads` - 2 flags lidas do cérebro central da GAIA (~4786 linhas) só pra isso | (kill-switch de automação, sem categoria própria) | `obter_anime_pasta_downloads` fica pendente no plugin (Anime Tracker); o kill-switch foi removido | Removido do core (2026-08-15) |
 
-O ponto #2 virou DUAS categorias porque, na origem, elas usam mecanismos
+O ponto #2 (removido na 0.9.0) virou DUAS categorias porque, na origem, elas usam mecanismos
 diferentes: Avatar Overlay fala HTTP (fácil de reaproveitar de outro
 processo, sem mudar nada do lado da GAIA); Animações fala WebSocket direto
 via um cliente Python que só existe dentro do processo da GAIA (não dá pra
@@ -161,9 +161,7 @@ automação. Nenhum dado específico de plugin (ex.: reações da Gala no VTube
 Studio, que existiam no original) fica aqui - se um plugin precisar de
 config própria no futuro, ganha arquivo/namespace separado, carregado só
 quando o plugin estiver ativo (nenhum implementado ainda - os providers da
-GAIA guardam só estado efêmero em memória, ex.: `AnimacoesVTSProvider`
-mapeando rótulo exibido -> nome de arquivo real entre `listar_subitens()` e
-`executar()`).
+GAIA guardam só estado efêmero em memória).
 
 ## Vendorização de `qt_widgets.py`
 

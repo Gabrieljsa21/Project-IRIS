@@ -53,7 +53,7 @@ python -m pytest
 
 ## Integrações com outros projetos
 
-- **GAIA:** o plugin `iris_plugin_gaia` adiciona atalhos para o avatar, funções da assistente e ações do VTube Studio.
+- **GAIA:** o plugin `iris_plugin_gaia` adiciona as funções da assistente (telas do Painel dela).
 - **MOIRAI:** o plugin `iris_plugin_moirai` adiciona a categoria Watchlist e acesso rápido aos animes acompanhados.
 - **Projetos do ecossistema:** a categoria Projects reúne as pastas `Project-*` vizinhas, encontradas sozinhas a cada início, e abre o inicializador de cada uma.
 
