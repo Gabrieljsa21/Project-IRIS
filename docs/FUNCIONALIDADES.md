@@ -41,7 +41,7 @@ Abertas pelo ícone da bandeja (duplo clique ou menu), pelo menu da GAIA ou pelo
 
 ## Plugins opcionais
 
-- **GAIA:** atalhos para o avatar, funções da assistente e ações do VTube Studio. A categoria só aparece quando a GAIA está no ar.
+- **GAIA:** funções da assistente (telas do Painel dela). A categoria só aparece quando a GAIA está no ar.
 - **MOIRAI:** categoria Watchlist com os animes acompanhados, quando o MOIRAI está no ar.
 - Ação de plugin que demora mais que o prazo declarado gera um aviso e é cancelada.
 - O menu principal funciona sem nenhum plugin. Categoria de plugin favoritada com o serviço parado some do anel até ele voltar.

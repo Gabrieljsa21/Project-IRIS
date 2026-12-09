@@ -10,17 +10,12 @@ plugin (nunca derruba o core).
 
 ## Funcional hoje
 
-- **Avatar (Overlay)** (`AvatarOverlayProvider`, `providers.py`) - reaproveita
-  a API HTTP já existente do overlay da GAIA (`vtuber_overlay.py`, porta
-  8765), sem nenhuma mudança do lado dela. `esta_disponivel()` faz um TCP
-  connect na porta (sem chamar rota nenhuma) pra decidir se a categoria
-  aparece no popup agora.
-- **Animações do VTube Studio** (`AnimacoesVTSProvider`, 2026-08-21) - usa os
-  2 endpoints novos no MESMO servidor do overlay (porta 8765): `GET /vts/
-  expressoes` (lista real, via `VTubeStudioClient.listar_expressoes()`) e
-  `POST /vts/expressao/<nome>` (ativa, via `ativar_expressao_manual`).
+Avatar (Overlay) e Animações do VTube Studio saíram na 0.9.0 do IRIS, junto
+com o VTube Studio da GAIA (código antigo na tag `arquivo-vts` dos dois
+repositórios).
+
 - **Funções da Gaia** (`FuncoesGaiaProvider`, 2026-08-21) - usa o servidor
-  HTTP novo do processo principal da GAIA (`integrations/iris_bridge.py`,
+  HTTP novo do processo principal da GAIA (`integrations/ponte_gaia.py`,
   porta 8766, sempre ativo): `GET /funcoes` lista os rótulos, `POST /funcao`
   (corpo `{"rotulo": ...}`) chama o método correspondente em
   `PainelQt.instancia_atual`.

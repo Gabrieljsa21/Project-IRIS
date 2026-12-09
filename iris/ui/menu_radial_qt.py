@@ -7,7 +7,7 @@ destaque. Portado de `Project G.A.I.A/assistant/ui/menu_radial_qt.py` (ver
 acoplamento com a GAIA que saíram daqui).
 
 Este popup é o CORE do IRIS - zero dependência de GAIA. Categorias extras
-(Funções da Gaia, Avatar Overlay, Animações do VTube Studio, Anime Tracker)
+(Funções da Gaia, Watchlist)
 não existem aqui: são registradas em runtime por um plugin opcional (ver
 `iris/plugins/registry.py` e `plugins/iris_plugin_gaia/`), consultado só
 através da interface `ActionProvider` (`iris/plugins/base.py`) - o popup

@@ -1,44 +1,21 @@
 # -*- coding: utf-8 -*-
-"""Os 3 `ActionProvider` que conectam o IRIS à GAIA - todos funcionais hoje,
-ver o `README.md` deste pacote pro detalhe de cada um. O 4º (`AnimeTrackerProvider`)
+"""O `ActionProvider` que conecta o IRIS à GAIA (Funções da Gaia), ver o
+`README.md` deste pacote. Avatar (Overlay) e Animações do VTube Studio saíram
+na 0.9.0, junto com o VTube Studio da GAIA (código na tag `arquivo-vts`). O `AnimeTrackerProvider`
 mudou pra `iris_plugin_moirai` em 2026-08-24 (ver o README.md dele)."""
 
 import json
 import os
 import socket
-import urllib.parse
 import urllib.request
 
 from iris.core.avisos import avisar_usuario
 from iris.plugins.base import ActionProvider
 
-# Base da API HTTP local do overlay (`vtuber_overlay.py`, porta 8765 - já
-# existente na GAIA, sem nenhuma mudança necessária do lado dela).
-# Sobrescrevível via variável de ambiente pra quem roda a GAIA numa porta
-# diferente.
-URL_BASE_OVERLAY = os.environ.get("IRIS_GAIA_OVERLAY_URL", "http://127.0.0.1:8765")
-
 # Servidor novo (2026-08-21) pra "Funções da Gaia" - roda no PROCESSO
-# PRINCIPAL da GAIA (`integrations/iris_bridge.py`), sempre ativo, diferente
-# do 8765 acima (que só sobe se o Avatar Virtual estiver ligado). Ver
+# PRINCIPAL da GAIA (`integrations/ponte_gaia.py`), sempre ativo. Ver
 # o `README.md` deste pacote.
 URL_BASE_BRIDGE = os.environ.get("IRIS_GAIA_BRIDGE_URL", "http://127.0.0.1:8766")
-
-# Rótulo -> rota da API do overlay. Veio do `_ROTULO_PARA_ROTA_OVERLAY` do
-# Menu Radial antigo da GAIA; as rotas são as mesmas, só mudou quem as chama.
-ROTULO_PARA_ROTA_OVERLAY = {
-    "🔒 Travar/Destravar": "/lock/toggle",
-    "👆 Click-through": "/click/toggle",
-    "⬆️ Mover Cima": "/move/up",
-    "⬇️ Mover Baixo": "/move/down",
-    "⬅️ Mover Esquerda": "/move/left",
-    "➡️ Mover Direita": "/move/right",
-    "➕ Aumentar": "/resize/up",
-    "➖ Diminuir": "/resize/down",
-    "🔄 Reencontrar VTS": "/find",
-    "💾 Salvar Posição Atual": "/position/save",
-    "❌ Fechar Overlay": "/close",
-}
 
 
 def _porta_responde(url_base, timeout=0.3):
@@ -53,101 +30,12 @@ def _porta_responde(url_base, timeout=0.3):
         return False
 
 
-class AvatarOverlayProvider(ActionProvider):
-    """FUNCIONAL - reaproveita a API HTTP já existente do overlay (porta
-    8765), sem nenhuma mudança do lado da GAIA. Ponto de acoplamento #2 da
-    extração original (`_chamar_overlay` do Menu Radial antigo da GAIA)."""
-
-    id = "gaia_avatar_overlay"
-    rotulo_categoria = "🖥️ Avatar (Overlay)"
-    tempo_limite_segundos = 2.0
-
-    def capacidades(self):
-        return {"rede", "controlar_janela"}
-
-    def confirmacao_para(self, item):
-        if item == "❌ Fechar Overlay":
-            return "Fechar o Avatar Overlay da GAIA agora?"
-        return None
-
-    def esta_disponivel(self):
-        return _porta_responde(URL_BASE_OVERLAY)
-
-    def listar_subitens(self):
-        return list(ROTULO_PARA_ROTA_OVERLAY.keys())
-
-    def executar(self, item):
-        rota = ROTULO_PARA_ROTA_OVERLAY.get(item)
-        if not rota:
-            return
-
-        def _chamar():
-            try:
-                urllib.request.urlopen(urllib.request.Request(URL_BASE_OVERLAY + rota, method="POST"), timeout=2)
-            except Exception:
-                avisar_usuario("O overlay da GAIA não respondeu.")
-        self.rodar_em_segundo_plano(_chamar)
-
-
-class AnimacoesVTSProvider(ActionProvider):
-    """FUNCIONAL (2026-08-21) - a GAIA fala com o VTube Studio via
-    `integrations.vtubestudio.vtube_studio_client.VTubeStudioClient`
-    (websocket direto, processo da GAIA), então este provider passa pelos 2
-    endpoints novos no MESMO servidor do overlay (porta 8765, `vtuber_overlay.
-    py`): `GET /vts/expressoes` (lista real) e `POST /vts/expressao/<nome>`
-    (ativa). Ponto de acoplamento #2 da extração original (`_ativar_animacao`/
-    `_buscar_expressoes_vts`)."""
-
-    id = "gaia_animacoes_vts"
-    rotulo_categoria = "🎭 Animações do VTube Studio"
-    tempo_limite_segundos = 2.0
-
-    def capacidades(self):
-        return {"rede", "controlar_janela"}
-
-    def confirmacao_para(self, item):
-        return None  # só comandos reversíveis
-
-    def __init__(self):
-        self._rotulo_para_arquivo = {}
-
-    def esta_disponivel(self):
-        return _porta_responde(URL_BASE_OVERLAY)
-
-    def listar_subitens(self):
-        try:
-            with urllib.request.urlopen(URL_BASE_OVERLAY + "/vts/expressoes", timeout=2) as resp:
-                arquivos = json.loads(resp.read())
-        except Exception:
-            arquivos = []
-        if not arquivos:
-            return ["⏳ VTube Studio não conectado"]
-        self._rotulo_para_arquivo = {
-            f"🎭 {a[:-len('.exp3.json')] if a.endswith('.exp3.json') else a}": a
-            for a in arquivos
-        }
-        return list(self._rotulo_para_arquivo.keys())
-
-    def executar(self, item):
-        arquivo = self._rotulo_para_arquivo.get(item)
-        if not arquivo:
-            return
-
-        def _chamar():
-            try:
-                rota = "/vts/expressao/" + urllib.parse.quote(arquivo, safe="")
-                urllib.request.urlopen(urllib.request.Request(URL_BASE_OVERLAY + rota, method="POST"), timeout=2)
-            except Exception:
-                avisar_usuario("Expressão não ativada: o overlay da GAIA não respondeu.")
-        self.rodar_em_segundo_plano(_chamar)
-
-
 class FuncoesGaiaProvider(ActionProvider):
     """FUNCIONAL (2026-08-21) - o original (`_abrir_funcao_gaia`) fazia uma
     chamada Python DIRETA em `PainelQt.instancia_atual` do MESMO processo;
     como o IRIS roda separado, isso agora passa pelo servidor HTTP novo do
-    processo principal da GAIA (`integrations/iris_bridge.py`, porta 8766,
-    sempre ativo - diferente do 8765 do overlay)."""
+    processo principal da GAIA (`integrations/ponte_gaia.py`, porta 8766,
+    sempre ativo)."""
 
     id = "gaia_funcoes_gaia"
     rotulo_categoria = "⚙️ Funções da Gaia"

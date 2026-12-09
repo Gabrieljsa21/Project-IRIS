@@ -1,7 +1,6 @@
 # TODO - iris-plugin-gaia
 
-Ver `README.md` pro que já é funcional hoje (Avatar/Overlay, Animações do
-VTube Studio, Funções da Gaia).
+Ver `README.md` pro que já é funcional hoje (Funções da Gaia).
 
 ## Fora de escopo mesmo depois dos endpoints acima
 
