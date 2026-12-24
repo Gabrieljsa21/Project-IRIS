@@ -26,9 +26,10 @@ from iris.ui.qt_widgets import (
 )
 
 INFO_ATALHO = (
-    "Aceita ctrl, alt, shift, win + uma tecla (letra, número, F1-F24, space, tab...).\n"
-    "Modo nativo: o Windows reserva a combinação para o IRIS.\n"
-    "Modo compartilhado: outro programa já usa a combinação; o IRIS escuta o teclado e abre junto."
+    "# Atalho\n"
+    "Combine ctrl, alt, shift ou win com uma tecla: letra, número, F1 a F24, space, tab.\n"
+    "- Modo nativo: o Windows reserva a combinação para o IRIS\n"
+    "- Modo compartilhado: outro programa também usa a combinação, e os dois abrem"
 )
 
 

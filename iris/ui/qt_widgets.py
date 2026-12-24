@@ -18,6 +18,8 @@ from PySide6.QtWidgets import (
     QTabWidget, QStyledItemDelegate, QStyle,
 )
 
+from iris.ui import dica
+
 BG_COLOR = "#0d0d0f"
 SURFACE_COLOR = "#1a1a1d"
 HIGHLIGHT_COLOR = "#28282c"
@@ -776,6 +778,7 @@ def aplicar_estilo_global(app):
     estilo "Fusion" (sem isso o Windows usa o tema nativo, que ignora boa
     parte do QSS de cor/seleção) e estiliza `QScrollBar` GLOBALMENTE."""
     app.setStyle("Fusion")
+    dica.instalar()
     app.setStyleSheet(f"""
         QScrollBar:vertical {{
             background: transparent;
