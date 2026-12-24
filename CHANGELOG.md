@@ -12,6 +12,11 @@ foi documentada retroativamente; o histórico versionado começa em `0.1.0`.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-24
+
+### Alterado
+- **Dicas no balão do ecossistema** (componente `dica-qt`, da GAIA): título em dourado, texto que quebra em até 360 px e seta apontando para o botão, no lugar da tarja numa linha só. Pedido do usuário: "2 com 4 e 5" e "Eu queria o titulo do modelo 4 em todas tbm". A dica do atalho separa em lista os modos nativo e compartilhado.
+
 ## [0.9.0] - 2026-12-09
 
 ### Removido
