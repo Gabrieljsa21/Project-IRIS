@@ -439,3 +439,15 @@ ficar em INFO.
 provider rápido o mesmo prazo de 0,1 s do lento e falhava com a máquina
 carregada. O rápido ganhou prazo folgado; o teste segue provando que o lento
 é largado, porque termina antes da espera dele.
+
+## 0.10.1 (2026-12-26): tudo cabe na largura
+
+`testes/testar_largura.py` abre as Configurações no pior caso (listas cheias,
+nomes e caminhos compridos, com e sem plugin) e passa por todas as abas na menor
+largura que a janela aceita. Aba nova entra sozinha. O que é corte quem diz é
+`testes/largura_qt.py`, cópia do componente `largura-qt`. Texto que vem de fora e
+pode não ter espaços (caminho) usa `RotuloElidido`, do `iris/ui/kit_qt.py`.
+
+O menu radial desenha o próprio texto com `QPainter`, que o componente não enxerga:
+`desenho_radial.encurtar` limita o nome a duas linhas dentro da fatia, e
+`_mostrar_nome_inteiro` abre o balão com o nome completo na fatia em destaque.

@@ -21,7 +21,7 @@ import math
 import os
 import threading
 
-from PySide6.QtCore import Qt, QTimer, QVariantAnimation, QEasingCurve, Signal
+from PySide6.QtCore import Qt, QPoint, QTimer, QVariantAnimation, QEasingCurve, Signal
 from PySide6.QtGui import QCursor, QGuiApplication
 from PySide6.QtWidgets import QWidget
 
@@ -46,6 +46,7 @@ from iris.ui.geometria_radial import (
 from iris.ui.desenho_radial import (
     DesenhoRadial, capacidade_nivel, categoria_favoritavel,
 )
+from iris.ui import dica
 from iris.ui.qt_widgets import confirmar_acao
 
 
@@ -171,6 +172,7 @@ class RadialMenuQt(DesenhoRadial, QWidget):
         self.filtro_busca = ""
         self._universo_busca = None     # apps e pastas conhecidos, lidos na 1ª tecla da busca
 
+        self._nomes_encurtados = {}         # {(anel, índice): (nome inteiro, área)}, preenchido ao desenhar
         self.indice_hover = None            # hover no anel de FAVORITOS (nível 0)
         self.crescimento_atual = {}         # (chave_nivel, indice) -> px crescidos
         self.animacoes = {}
@@ -469,6 +471,16 @@ class RadialMenuQt(DesenhoRadial, QWidget):
             self._iniciar_animacao((chave, anterior), 0)
         if indice is not None:
             self._iniciar_animacao((chave, indice), CRESCIMENTO_HOVER)
+        self._mostrar_nome_inteiro((chave, indice))
+
+    def _mostrar_nome_inteiro(self, fatia):
+        """Nome que saiu com reticências aparece inteiro no balão enquanto a fatia
+        está em destaque."""
+        nome, area = self._nomes_encurtados.get(fatia, ("", None))
+        if nome:
+            dica.mostrar(nome, area.translated(self.mapToGlobal(QPoint(0, 0))))
+        else:
+            dica.esconder()
 
     def _atualizar_hover_cursor_atual(self):
         self._atualizar_hover(self.mapFromGlobal(QCursor.pos()))
@@ -725,6 +737,7 @@ class RadialMenuQt(DesenhoRadial, QWidget):
         global _popup_atual
         if _popup_atual is self:
             _popup_atual = None
+        dica.esconder()
         self._timer_metricas.stop()
         self._timer_relogio.stop()
         if radial_menu.obter_ranking_automatico_ativo():
