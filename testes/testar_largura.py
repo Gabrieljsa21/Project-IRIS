@@ -81,3 +81,36 @@ def testar_o_medidor_acusa(app):
     tela.setMinimumWidth(120)
     achados = " ".join(largura_qt.medir(tela)[""])
     assert "texto cortado" in achados and "botão cortado" in achados
+
+
+def testar_nomes_do_menu_radial(app, dados_isolados, monkeypatch):
+    """O menu desenha o próprio texto: o nome cabe na fatia ou sai com reticências e
+    aparece inteiro no balão da fatia em destaque."""
+    from PySide6.QtCore import QRect, Qt
+    from PySide6.QtGui import QFont, QFontMetrics
+
+    from iris.core import hardware_monitor, radial_menu
+    from iris.ui import desenho_radial, menu_radial_qt
+
+    monkeypatch.setattr(hardware_monitor, "obter_metricas_sistema", lambda: {"cpu_percent": 1})
+    comprido, sem_espaco = NOME.format(1), "Umapalavrasocomnomebemcompridosemespaco"
+    radial_menu.salvar_favoritos(["youtube", comprido, sem_espaco])
+    baloes = []
+    monkeypatch.setattr(menu_radial_qt.dica, "mostrar", lambda texto, area: baloes.append(texto))
+    popup = menu_radial_qt.RadialMenuQt()
+    popup.show()
+    popup.grab()
+    nomes = {nome.lower() for nome, _area in popup._nomes_encurtados.values()}
+    assert nomes == {comprido.lower(), sem_espaco.lower()}
+    for indice in (0, 1, 2):
+        popup._definir_hover(0, indice)
+    assert [b.lower() for b in baloes] == [comprido.lower(), sem_espaco.lower()]
+    popup.close()
+
+    fonte = QFont("Segoe UI", 8, QFont.Bold)
+    for largura in (60, 90, 140):
+        for texto in ("YouTube", comprido, sem_espaco):
+            curto = desenho_radial.encurtar(texto, fonte, largura)
+            area = QFontMetrics(fonte).boundingRect(QRect(0, 0, largura, 1000), Qt.AlignHCenter | Qt.TextWordWrap, curto)
+            assert area.width() <= largura and area.height() <= desenho_radial.ALTURA_NOME
+            assert curto == texto or curto.endswith("…")

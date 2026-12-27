@@ -3,14 +3,14 @@
 (relógio, métricas, busca). Separado de `menu_radial_qt.py`, que fica com
 estado e interação (mouse, teclado, plugins). `DesenhoRadial` é um mixin:
 lê o estado do popup (`rotulos`, `pilha`, `crescimento_atual`...) e nunca o
-altera, a não ser o cache do brilho."""
+altera, a não ser o cache do brilho e a lista de nomes encurtados."""
 import math
 from datetime import datetime
 
-from PySide6.QtCore import Qt, QRectF
+from PySide6.QtCore import Qt, QRect, QRectF
 from PySide6.QtGui import (
     QPainter, QPainterPath, QColor, QConicalGradient, QRadialGradient, QFont,
-    QPen, QBrush, QImage, QPixmap,
+    QPen, QBrush, QImage, QPixmap, QFontMetrics,
 )
 from PySide6.QtWidgets import QGraphicsBlurEffect, QGraphicsScene, QGraphicsPixmapItem
 
@@ -26,6 +26,7 @@ from iris.ui.geometria_radial import (
 )
 
 GAP_GRAUS = 3
+ALTURA_NOME = 30   # duas linhas da fonte do nome
 
 
 # A paleta de cor é uma RODA DE COR CONTÍNUA: a cor de uma fatia em destaque
@@ -131,6 +132,25 @@ def _rotulo_exibicao_app(rotulo):
 
 
 
+def encurtar(texto, fonte, largura, altura=ALTURA_NOME):
+    """O texto inteiro, se ele cabe quebrando linha entre as palavras; senão o maior
+    começo que cabe, com reticências. Sem isto o Qt corta a sobra em cima, embaixo e
+    dos lados, no meio das letras."""
+    metricas = QFontMetrics(fonte)
+
+    def cabe(trecho):
+        area = metricas.boundingRect(QRect(0, 0, int(largura), 1000), Qt.AlignHCenter | Qt.TextWordWrap, trecho)
+        return area.height() <= altura and area.width() <= largura
+
+    if cabe(texto):
+        return texto
+    baixo, alto = 0, len(texto) - 1
+    while baixo < alto:
+        meio = (baixo + alto + 1) // 2
+        baixo, alto = (meio, alto) if cabe(texto[:meio].rstrip() + "…") else (baixo, meio - 1)
+    return texto[:baixo].rstrip() + "…"
+
+
 class DesenhoRadial:
     """Mixin de pintura do `RadialMenuQt`."""
 
@@ -227,7 +247,11 @@ class DesenhoRadial:
 
             painter.setPen(QColor("#f1efe9"))
             painter.setFont(QFont("Segoe UI", 8, QFont.Bold))
-            painter.drawText(QRectF(tx - largura / 2, ty, largura, 30), Qt.AlignCenter | Qt.TextWordWrap, texto)
+            area_nome = QRectF(tx - largura / 2, ty, largura, ALTURA_NOME)
+            exibido = encurtar(texto, painter.font(), largura)
+            if exibido != texto:
+                self._nomes_encurtados[(chave_crescimento, i)] = (texto, area_nome.toRect())
+            painter.drawText(area_nome, Qt.AlignCenter | Qt.TextWordWrap, exibido)
 
             if mostrar_indicador_favorito and rotulo in self.favoritos_completos:
                 painter.setPen(COR_FAVORITO)
@@ -321,6 +345,7 @@ class DesenhoRadial:
             self._pintar()
 
     def _pintar(self):
+        self._nomes_encurtados = {}
         painter = QPainter(self)
         painter.setRenderHint(QPainter.Antialiasing)
         cx = cy = self.tamanho_atual / 2

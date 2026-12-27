@@ -16,6 +16,7 @@ foi documentada retroativamente; o histórico versionado começa em `0.1.0`.
 
 ### Corrigido
 - **Pasta com caminho comprido:** na aba Pastas das Configurações, um caminho sem espaços passava da linha e empurrava o botão de remover. Agora ele cede com reticências e aparece inteiro no hover.
+- **Nome comprido no menu radial:** nome que passava de duas linhas, ou palavra mais larga que a fatia, saía cortado no meio das letras. Agora termina em reticências, e o nome inteiro aparece num balão ao passar o mouse.
 
 ### Interno
 - `testes/testar_largura.py` mede todas as abas na menor largura da janela, com listas cheias e nomes compridos (componente `largura-qt` da GAIA). Entra também a cópia do `kit-qt`, de onde vem o rótulo com reticências.
