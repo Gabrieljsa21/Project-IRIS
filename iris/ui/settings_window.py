@@ -17,6 +17,7 @@ import iris.core.radial_menu as radial_menu
 from iris.core import caminhos
 from iris.core.atalho import descrever_atalho
 from iris.plugins import registry as plugin_registry
+from iris.ui.kit_qt import RotuloElidido
 from iris.ui.qt_widgets import (
     GAIA_GOLD, TEXT_COLOR,
     ModalBase, Switch, criar_botao, criar_botao_pequeno, criar_checkbox,
@@ -385,7 +386,10 @@ class JanelaConfiguracoes(ModalBase):
             switch.stateChanged.connect(lambda _e, n=nome, s=switch: radial_menu.definir_pasta_ativa(n, s.isChecked()))
             linha.addWidget(switch)
 
-            linha.addWidget(_LabelSimples(f"{nome}  -  {info.get('caminho', '')}"), stretch=1)
+            # Caminho pode ter um nome de pasta sem espaço nenhum para quebrar a linha
+            caminho = RotuloElidido(f"{nome}  -  {info.get('caminho', '')}")
+            caminho.setStyleSheet(f"color: {TEXT_COLOR}; background: transparent; border: none;")
+            linha.addWidget(caminho, stretch=1)
 
             botao_remover = criar_botao_pequeno("✕", "#f38ba8")
             botao_remover.clicked.connect(lambda _c=False, n=nome: self._remover_pasta(n))

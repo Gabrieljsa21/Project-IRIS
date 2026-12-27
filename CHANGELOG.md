@@ -12,6 +12,14 @@ foi documentada retroativamente; o histórico versionado começa em `0.1.0`.
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-26
+
+### Corrigido
+- **Pasta com caminho comprido:** na aba Pastas das Configurações, um caminho sem espaços passava da linha e empurrava o botão de remover. Agora ele cede com reticências e aparece inteiro no hover.
+
+### Interno
+- `testes/testar_largura.py` mede todas as abas na menor largura da janela, com listas cheias e nomes compridos (componente `largura-qt` da GAIA). Entra também a cópia do `kit-qt`, de onde vem o rótulo com reticências.
+
 ## [0.10.0] - 2026-12-24
 
 ### Alterado
