@@ -451,3 +451,7 @@ pode não ter espaços (caminho) usa `RotuloElidido`, do `iris/ui/kit_qt.py`.
 O menu radial desenha o próprio texto com `QPainter`, que o componente não enxerga:
 `desenho_radial.encurtar` limita o nome a duas linhas dentro da fatia, e
 `_mostrar_nome_inteiro` abre o balão com o nome completo na fatia em destaque.
+
+## Segurança (0.10.2)
+
+`app_launcher` abre alvo só com `os.startfile` ou lista de argumentos, nunca com `shell=True`. Plugin continua sendo código Python com acesso total ao PC: instalar um plugin é confiar em quem o escreveu.
