@@ -8,7 +8,6 @@ de voz/LLM (`<APP:abrir:...>`) e escrita ditada no Bloco de Notas, que são
 features de PRODUTO da GAIA (não deste launcher) e ficaram de fora do porte."""
 
 import os
-import subprocess
 
 import psutil
 
@@ -261,16 +260,11 @@ class AppLauncher:
     def open_app_cmd(self, app_name, target):
         """`os.startfile` (ShellExecute) abre .exe, .lnk, .vbs, URL,
         `ms-settings:` e nomes como "calc" sem passar por um shell - caminho
-        com espaço ou aspas não precisa de escape. Se o ShellExecute recusar,
-        cai no `start` do cmd, como era antes."""
+        com espaço ou aspas não precisa de escape, e nome com `&` não vira
+        comando."""
         try:
             os.startfile(target)
             return True
-        except OSError:
-            pass
-        try:
-            subprocess.Popen(f'start "" "{target}"', shell=True)
-            return True
-        except Exception as e:
+        except OSError as e:
             self.log(f"Erro ao abrir {app_name}: {str(e)}")
             return False

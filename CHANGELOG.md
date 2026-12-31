@@ -12,6 +12,11 @@ foi documentada retroativamente; o histórico versionado começa em `0.1.0`.
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-31
+
+### Segurança
+- **Abrir programa:** um caminho que o Windows não consegue abrir agora só falha com aviso. Antes havia uma segunda tentativa pelo interpretador de comandos, em que `&` e `|` no texto virariam outro comando.
+
 ## [0.10.1] - 2026-12-26
 
 ### Corrigido
